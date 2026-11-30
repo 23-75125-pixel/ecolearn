@@ -73,14 +73,53 @@ def future_day(min_days: int = 30) -> str:
 
 
 class SeleniumTestBase(unittest.TestCase):
-    """One fresh browser per test, plus small, strict helpers."""
+    """Reuse one browser per test class while resetting session state per test.
+
+    Browser startup is expensive; class-scoped reuse avoids launching Chrome
+    for every test. Cookies and origin storage are cleared before each test,
+    and additional windows are closed so tests retain guest-session isolation.
+    Tests that require a second independent user still call second_browser().
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._shared_driver = build_driver()
+
+    @classmethod
+    def tearDownClass(cls):
+        try:
+            cls._shared_driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
-        self.driver = build_driver()
+        self.driver = self.__class__._shared_driver
+        self._reset_browser_state()
         self.wait = WebDriverWait(self.driver, WAIT_TIMEOUT_SECONDS)
 
-    def tearDown(self):
-        self.driver.quit()
+    def _reset_browser_state(self):
+        driver = self.driver
+        handles = driver.window_handles
+        if not handles:
+            raise RuntimeError("The shared WebDriver session has no active window.")
+
+        primary = handles[0]
+        for handle in handles[1:]:
+            driver.switch_to.window(handle)
+            driver.close()
+        driver.switch_to.window(primary)
+
+        # Navigate to the app origin before clearing Web Storage. Keep the
+        # reset deterministic and avoid fixed sleeps or a full browser restart.
+        driver.get(BASE_URL)
+        driver.delete_all_cookies()
+        driver.execute_script(
+            "window.localStorage.clear(); window.sessionStorage.clear();"
+        )
+        driver.delete_all_cookies()
+        driver.get("about:blank")
+
 
     def second_browser(self):
         """A separate browser (its own cookies) for scenarios with two people at the same time."""

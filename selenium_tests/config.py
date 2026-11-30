@@ -98,6 +98,12 @@ def build_driver():
         options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-extensions")
+    options.add_argument("--disable-background-networking")
+    options.add_argument("--disable-sync")
+    options.add_argument("--disable-default-apps")
+    options.add_argument("--disable-notifications")
+    options.add_argument("--no-first-run")
     options.add_argument(f"--window-size={WINDOW_SIZE}")
     options.add_argument("--lang=en-US")
 
