@@ -18,18 +18,17 @@ The complete presentation and test setup is documented in
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 20.9+ (Node.js 22 LTS recommended)
 - A [Supabase](https://supabase.com) project (free tier is fine), **or**
   the [Supabase CLI](https://supabase.com/docs/guides/cli) for local dev
   via Docker
 
 ## Setup
 
-1. **Install dependencies** (not included in this delivery - see note
-   below):
+1. **Install the exact locked dependencies** from `package-lock.json`:
 
    ```bash
-   npm install
+   npm ci
    ```
 
 2. **Configure environment variables.** Copy `.env.example` to `.env.local`
@@ -47,11 +46,24 @@ The complete presentation and test setup is documented in
 
 3. **Run the database migrations.**
 
-   With the Supabase CLI, against a local dev stack:
+   This archive contains the SQL migrations but does not contain
+   `supabase/config.toml`. For a new local Supabase setup, initialize and review
+   the CLI configuration once, then start the local stack:
 
    ```bash
-   supabase start
-   supabase db reset   # runs supabase/migrations/*.sql, then supabase/seed/seed.sql
+   npx supabase@latest init
+   npx supabase@latest start
+   npx supabase@latest db reset
+   ```
+
+   `db reset` applies migrations and any seed paths configured in
+   `supabase/config.toml`. The repository seed file is
+   `supabase/seed/seed.sql`; if it is not listed under `[db.seed].sql_paths`,
+   apply it explicitly to the local database after reviewing its contents:
+
+   ```bash
+   psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' \
+     -v ON_ERROR_STOP=1 -f supabase/seed/seed.sql
    ```
 
    Against a hosted Supabase project, either `supabase link` then

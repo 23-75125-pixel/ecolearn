@@ -1,5 +1,24 @@
 # What changed in this version
 
+# Engineering update — November 30, 2026
+
+- Selenium now creates one Chrome WebDriver per `unittest` test class instead
+  of launching a browser for every test. Each test closes extra tabs and clears
+  cookies plus origin Web Storage before running; tests that require two users
+  still use a separate browser. This is a startup optimization, not a measured
+  performance claim: timing must be captured on the target machine.
+- Reduced nonessential Chromium startup work by disabling extensions,
+  background networking, sync, default apps, notifications, and first-run UI.
+  Images remain enabled because landing-page tests validate image loading.
+- Updated setup instructions to prefer `npm ci` and documented the backend
+  test split: Vitest for TypeScript/domain logic and the existing PostgreSQL
+  suite for database functions, constraints, and RLS behavior.
+- Corrected the database-test setup guidance: this archive has no
+  `supabase/config.toml`, so the local Supabase CLI stack must be initialized
+  and reviewed before `supabase start` can be used.
+
+## Existing version notes
+
 ## Bugs fixed
 
 | Problem | Cause | Fix |

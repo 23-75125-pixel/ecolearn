@@ -32,7 +32,7 @@ python3 -m unittest discover -s selenium_tests -t . -v
 Check the required runtimes:
 
 ```bash
-node --version       # Node.js 20 or newer
+node --version       # Node.js 20.9+ (Node.js 22 LTS recommended)
 npm --version
 python3 --version    # Python 3.9 or newer
 ```
@@ -40,7 +40,7 @@ python3 --version    # Python 3.9 or newer
 Install the JavaScript dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Create a Python virtual environment and install Selenium:
@@ -62,13 +62,15 @@ Install Chrome or Chromium if no browser is available. On Ubuntu/Debian:
 
 ```bash
 sudo apt update
-sudo apt install -y chromium
+sudo apt install -y chromium chromium-driver
 ```
 
 On systems that provide Google Chrome, install it from the official Google
-Chrome package instead. ChromeDriver does not normally need a separate install:
-Selenium Manager downloads a compatible driver automatically. If your system
-requires an explicit driver, install it and set `CHROMEDRIVER_BINARY`.
+Chrome package instead. The Debian/Ubuntu `chromium-driver` package should match the installed
+Chromium version. Verify both versions before running tests. Selenium Manager
+can also resolve a compatible driver when network access is available; for
+reproducible/offline runs, use the system driver and set `CHROMEDRIVER_BINARY`
+if it is not found automatically.
 
 Verify the browser and optional driver:
 
@@ -77,6 +79,8 @@ which python3
 which chromium
 which google-chrome
 which chromedriver
+chromium --version
+chromedriver --version
 ```
 
 If Chromium is installed at a non-standard path, configure it in
@@ -99,7 +103,7 @@ Set-Location "$HOME\Downloads\ecolearn-main-refactored\ecolearn-main"
 Check the required runtimes:
 
 ```powershell
-node --version       # Node.js 20 or newer
+node --version       # Node.js 20.9+ (Node.js 22 LTS recommended)
 npm --version
 py --version         # Python 3.9 or newer
 ```
@@ -107,7 +111,7 @@ py --version         # Python 3.9 or newer
 Install the JavaScript dependencies:
 
 ```powershell
-npm install
+npm ci
 ```
 
 Create and activate a Python virtual environment:
@@ -206,18 +210,46 @@ Run the production build check:
 npm run build
 ```
 
-## 5. Database tests
+## 5. Backend and database automation
 
-Database tests require a PostgreSQL/Supabase database with all migrations and
-seed data applied. For a local Supabase stack:
+**Recommended backend test stack for this repository:** Vitest for TypeScript
+unit/domain tests, plus the existing PostgreSQL integration suite for database
+constraints, functions, role checks, and RLS behavior. Selenium is reserved for
+browser-level user journeys; it is not the backend API test runner.
+
+Run the TypeScript backend/domain tests:
 
 ```bash
-npx supabase@latest start
-DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' npm run test:db
+npm test -- --reporter=dot
 ```
 
-For a linked remote project, use a dedicated test database and its connection
-string. Do not run database tests against production data.
+Run the SQL integration/security suite:
+
+```bash
+# Set this to a dedicated local/test PostgreSQL database; never production.
+export DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+npm run test:db
+```
+
+The SQL suite expects all project migrations and `supabase/seed/seed.sql` to
+have been applied. It runs its assertions inside a transaction and rolls the
+transaction back. The archive currently does not contain `supabase/config.toml`,
+so `supabase start` is not ready to run from this checkout as-is. Initialize and
+review a Supabase local configuration before using the CLI:
+
+```bash
+npx supabase@latest init
+npx supabase@latest start
+```
+
+Then verify the local database URL printed by the CLI before setting
+`DATABASE_URL`. Do not run database tests against production data.
+
+For future HTTP Route Handlers, add request-level integration tests with Vitest
+and the standard `fetch` API (or Playwright's API request client if that package
+is deliberately adopted). This repository currently exposes its main backend
+operations through Next.js Server Actions and Supabase SQL/RPC, so adding a
+separate API testing dependency now would be unnecessary.
 
 ## 6. Prepare the three E2E accounts
 
