@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpenCheck, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import heroImage from "@/app/image.jpeg";
 import { buttonClasses } from "@/components/ui/button";
 import { ICON_INLINE, SUBTEXT, TITLE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
+
+const heroImage = "/landing/tutor.avif";
 
 const HEADLINE_WORDS = ["Learn", "anything", "you", "set", "your", "mind", "to."];
 

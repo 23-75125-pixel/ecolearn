@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
-import heroImage from "@/app/image.jpeg";
 import { BORDER, ICON } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
+
+const heroImage = "/landing/tutor.avif";
 
 /**
  * Hero visual: one sharp photo and a verification badge.
