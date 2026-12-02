@@ -11,6 +11,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: "standalone",
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 88, 90],

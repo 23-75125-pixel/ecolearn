@@ -24,6 +24,10 @@ function unavailable(message: string) {
 }
 
 export async function proxy(request: NextRequest) {
+  // Health probes must remain local to the app process. They should not fail
+  // merely because Supabase is temporarily unavailable.
+  if (request.nextUrl.pathname === "/api/health") return NextResponse.next();
+
   const { response, supabase, user, authError } = await updateSession(request);
   const { pathname } = request.nextUrl;
   const isRoleSection = ROLE_PREFIXES.some(
