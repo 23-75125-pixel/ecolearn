@@ -7,6 +7,7 @@ import { TermsCheckbox } from "@/components/auth/terms-checkbox";
 import { ActionDialog } from "@/components/ui/action-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,10 +21,11 @@ type CompleteSignupFormProps = {
 export function CompleteSignupForm({ defaultRole }: CompleteSignupFormProps) {
   const [state, formAction, isPending] = useActionState(completeSignup, initialState);
   const [role, setRole] = useState<SignupRole>(defaultRole ?? "student");
+  const { formRef, onSubmit } = useKeepFormOnError(formAction, state, { resetOnSuccess: false });
 
   return (
     <>
-      <form action={formAction} className="space-y-4" noValidate>
+      <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         {state?.error && <Alert>{state.error}</Alert>}
 
         {defaultRole && <RoleSelector value={role} onChange={setRole} error={state?.fieldErrors?.role} />}

@@ -295,7 +295,18 @@ class AvailabilityTests(SessionFlowTestCase):
         self.open("/tutor/dashboard")
         row = self.wait.until(lambda d: next((e for e in d.find_elements(By.CSS_SELECTOR, "[data-testid='availability-window']") if link in e.text), None))
         row.find_element(By.XPATH, ".//button[normalize-space(.)='Remove']").click()
+        self.click_button("Continue")  # Removing a window asks for confirmation first.
         self.wait.until(lambda d: not any(link in e.text for e in d.find_elements(By.CSS_SELECTOR, "[data-testid='availability-window']")))
+
+    def test_cancelling_the_removal_confirmation_keeps_the_window(self):
+        day, link = self.stage_window()
+        self.open("/tutor/dashboard")
+        row = self.wait.until(lambda d: next((e for e in d.find_elements(By.CSS_SELECTOR, "[data-testid='availability-window']") if link in e.text), None))
+        row.find_element(By.XPATH, ".//button[normalize-space(.)='Remove']").click()
+        self.wait_for_text("Please confirm")
+        self.click_button("Cancel")
+        self.wait.until(lambda d: "Please confirm" not in self.body_text())
+        self.assertTrue(any(link in e.text for e in self.driver.find_elements(By.CSS_SELECTOR, "[data-testid='availability-window']")))
 
     def test_a_window_with_a_booking_cannot_be_removed_and_says_why(self):
         day, link = self.stage_window()
@@ -304,5 +315,6 @@ class AvailabilityTests(SessionFlowTestCase):
         self.open("/tutor/dashboard")
         row = self.wait.until(lambda d: next((e for e in d.find_elements(By.CSS_SELECTOR, "[data-testid='availability-window']") if link in e.text), None))
         row.find_element(By.XPATH, ".//button[normalize-space(.)='Remove']").click()
+        self.click_button("Continue")  # Removing a window asks for confirmation first.
         self.wait_for_text("This window has active appointments. Cancel them first, then remove the window.")
         self.assertTrue(any(link in e.text for e in self.driver.find_elements(By.CSS_SELECTOR, "[data-testid='availability-window']")))

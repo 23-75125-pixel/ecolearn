@@ -13,6 +13,7 @@ import { Label, FieldError } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ActionDialog } from "@/components/ui/action-dialog";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { isLoginNoticeCode, LOGIN_NOTICES } from "@/lib/constants/notices";
 import { ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
@@ -23,9 +24,10 @@ function LoginForm() {
   const [state, formAction, isPending] = useActionState(signIn, initialState);
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "";
+  const { formRef, onSubmit } = useKeepFormOnError(formAction, state, { resetOnSuccess: false });
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
       <input type="hidden" name="next" value={next} />
 
       {state?.error && <Alert>{state.error}</Alert>}

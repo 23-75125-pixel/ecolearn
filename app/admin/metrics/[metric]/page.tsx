@@ -29,9 +29,11 @@ export default async function AdminMetricPage({ params }: { params: Promise<{ me
       </Link>
 
       <h1 className={cn(TITLE, "mt-6")}>{METRIC_LABELS[metric]}</h1>
-      <p className={cn(SUBTEXT, "mt-1")}>
-        {rows.length} {rows.length === 1 ? "record" : "records"} found
-      </p>
+      {!failed && (
+        <p className={cn(SUBTEXT, "mt-1")}>
+          {rows.length} {rows.length === 1 ? "record" : "records"} found
+        </p>
+      )}
 
       {failed ? (
         <Alert className="mt-8">We couldn&apos;t load this data. Please refresh the page.</Alert>

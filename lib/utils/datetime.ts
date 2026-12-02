@@ -53,3 +53,10 @@ export function formatSlotDate(date: string): string {
 export function formatTimeRange(start: string, end: string): string {
   return `${formatClock(start)} to ${formatClock(end)}`;
 }
+
+/** A timestamp as a short date in the app's time zone, e.g. "Dec 2, 2026". The same on every server and browser. */
+export function formatDateInAppTimeZone(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", { timeZone: APP_TIME_ZONE, year: "numeric", month: "short", day: "numeric" });
+}

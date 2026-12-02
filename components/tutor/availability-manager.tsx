@@ -9,7 +9,9 @@ import {
 } from "@/app/tutor/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog } from "@/components/ui/action-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
+import { ConfirmSubmit } from "@/components/ui/action-dialog";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -35,11 +37,15 @@ type Availability = {
 export function AvailabilityManager({ availability, subjects }: { availability: Availability[]; subjects: Subject[] }) {
   const [state, action, pending] = useActionState(createAvailability, null as TutorFormState);
   const [mode, setMode] = useState<SessionMode>("online");
+  const { formRef, onSubmit } = useKeepFormOnError(action, state);
 
   return (
     <div className="space-y-6">
       <form
-        action={action}
+        ref={formRef}
+        onSubmit={onSubmit}
+        // Clearing the form after a save also puts the teaching type back to "Online".
+        onReset={() => setMode("online")}
         aria-label="Add availability"
         className={cn("grid min-w-0 grid-cols-1 gap-4 rounded-md p-4 sm:grid-cols-2", BORDER, SURFACE)}
       >
@@ -178,10 +184,14 @@ function AvailabilityItem({ item }: { item: Availability }) {
       </div>
       <form action={action} className="self-start">
         <input type="hidden" name="availabilityId" value={item.id} />
-        <Button type="submit" size="sm" variant="secondary" isLoading={pending}>
-          {!pending && <Trash2 aria-hidden="true" className={ICON_INLINE} />}
+        <ConfirmSubmit
+          message="Remove this availability window? Its open time slots will be deleted too."
+          className={buttonClasses({ variant: "secondary", size: "sm" })}
+          pending={pending}
+        >
+          <Trash2 aria-hidden="true" className={ICON_INLINE} />
           Remove
-        </Button>
+        </ConfirmSubmit>
       </form>
     </li>
   );

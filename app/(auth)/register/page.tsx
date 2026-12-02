@@ -15,6 +15,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils/cn";
 import { ActionDialog } from "@/components/ui/action-dialog";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 
 const initialState: FormState = null;
@@ -24,6 +25,7 @@ const FIELD_ICON = cn(ICON, "pointer-events-none absolute left-3 top-3");
 export default function RegisterPage() {
   const [state, formAction, isPending] = useActionState(signUp, initialState);
   const [role, setRole] = useState<SignupRole>("student");
+  const { formRef, onSubmit } = useKeepFormOnError(formAction, state, { resetOnSuccess: false });
 
   if (state?.message) {
     return (
@@ -46,7 +48,7 @@ export default function RegisterPage() {
         <CardDescription>Join ECoLearn as a student or a tutor.</CardDescription>
       </CardHeader>
 
-      <form action={formAction} className="space-y-4" noValidate>
+      <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         {state?.error && <Alert>{state.error}</Alert>}
 
         <RoleSelector value={role} onChange={setRole} error={state?.fieldErrors?.role} />

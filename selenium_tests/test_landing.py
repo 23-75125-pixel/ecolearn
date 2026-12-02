@@ -83,36 +83,36 @@ class LandingPageTests(SeleniumTestBase):
         self.assertEqual(tabs["Students"].get_attribute("aria-selected"), "false")
 
 
-class HeroBookingPreviewTests(SeleniumTestBase):
-    """The small booking preview in the hero. It is a demo: it never touches the database."""
+class HeroTests(SeleniumTestBase):
+    """The hero at the top of the guest landing page (headline, call to action, verified badge, image).
+
+    The old interactive booking preview was removed from the hero, so these tests describe what the hero
+    shows today (see components/landing/hero-scroll-scene.tsx).
+    """
+
+    HERO_ALT = "A tutor guiding a young student through written work"
 
     def setUp(self):
         super().setUp()
         self.open("/")
-        self.find("[role='radiogroup']")
+        # The headline fades in word by word, so wait for the whole sentence before asserting anything else.
+        self.wait.until(lambda d: "Learn anything you set your mind to." in self.page_text())
 
-    def radio(self, label):
-        return self.driver.find_element(By.XPATH, f"//button[@role='radio'][contains(@aria-label, '{label}')]")
+    def test_the_headline_is_the_single_main_heading(self):
+        headings = self.driver.find_elements(By.TAG_NAME, "h1")
+        self.assertEqual(len(headings), 1, "The landing page needs exactly one h1.")
+        self.assertEqual(" ".join(headings[0].text.split()), "Learn anything you set your mind to.")
 
-    def test_a_booked_time_cannot_be_chosen(self):
-        taken = self.radio("4:00 PM")
-        self.assertFalse(taken.is_enabled())
-        self.assertIn("already booked", taken.get_attribute("aria-label"))
+    def test_the_hero_says_every_tutor_is_admin_verified(self):
+        self.wait_for_text("Every tutor is admin-verified")
 
-    def test_the_book_button_waits_for_a_choice_then_confirms(self):
-        button = self.driver.find_element(By.XPATH, "//button[normalize-space(.)='Pick a time']")
-        self.assertFalse(button.is_enabled())
-        self.radio("5:00 PM").click()
-        self.assertEqual(self.radio("5:00 PM").get_attribute("aria-checked"), "true")
-        self.click_button("Book 5:00 PM")
-        self.wait_for_text("Session booked")
-        self.assertIn("5:00 PM is yours", self.body_text())
-        self.click_button("Try another time")
-        self.find("[role='radiogroup']")
-        self.assertEqual(self.radio("5:00 PM").get_attribute("aria-checked"), "false")
+    def test_the_hero_call_to_action_links_to_the_directory(self):
+        link = self.driver.find_element(By.XPATH, "//a[normalize-space(.)='Find your tutor']")
+        self.assertTrue(link.get_attribute("href").endswith("/tutors"))
 
-    def test_the_preview_is_labelled_as_a_preview(self):
-        self.assertIn("Preview", self.find("[role='radiogroup']").find_element(By.XPATH, "../..").text)
+    def test_the_hero_image_loads_and_has_alt_text(self):
+        script = "const i = document.querySelector(\"img[alt='\" + arguments[0] + \"']\"); return !!i && i.complete && i.naturalWidth > 0;"
+        self.wait.until(lambda d: d.execute_script(script, self.HERO_ALT))
 
 
 class SubjectExplorerTests(SeleniumTestBase):

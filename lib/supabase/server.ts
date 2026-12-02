@@ -2,17 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { createResilientFetch } from "@/lib/supabase/fetch";
 
-const SUPABASE_REQUEST_TIMEOUT_MS = 5_000;
-
-function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
-  const timeout = AbortSignal.timeout(SUPABASE_REQUEST_TIMEOUT_MS);
-  const signal = init?.signal
-    ? AbortSignal.any([init.signal, timeout])
-    : timeout;
-
-  return fetch(input, { ...init, signal });
-}
+const resilientFetch = createResilientFetch();
 
 /**
  * Supabase client for Server Components, Server Actions, and Route
@@ -31,7 +23,7 @@ export async function createClient() {
     url,
     anonKey,
     {
-      global: { fetch: fetchWithTimeout },
+      global: { fetch: resilientFetch },
       cookies: {
         getAll() {
           return cookieStore.getAll();

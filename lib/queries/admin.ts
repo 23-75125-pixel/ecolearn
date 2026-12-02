@@ -3,11 +3,16 @@ import type { MetricSlug } from "@/lib/constants/admin-metrics";
 import type { DbClient } from "@/lib/supabase/types";
 import { todayInAppTimeZone } from "@/lib/utils/datetime";
 
-export type AdminStat = { slug: MetricSlug; value: number };
+/** `value` is null when the count could not be loaded: a failed request must never read as "0". */
+export type AdminStat = { slug: MetricSlug; value: number | null };
 
 const head = { count: "exact", head: true } as const;
 
-/** Head-count queries for the cards on the admin dashboard. A failed count shows as 0. */
+/** Head-count queries for the cards on the admin dashboard. A failed count is reported as null. */
+function countOf(result: { count: number | null; error: unknown }): number | null {
+  return result.error ? null : (result.count ?? 0);
+}
+
 export async function loadAdminStats(client: DbClient): Promise<AdminStat[]> {
   const today = todayInAppTimeZone();
   const [students, tutors, pending, approved, rejected, upcoming, windows] = await Promise.all([
@@ -25,13 +30,13 @@ export async function loadAdminStats(client: DbClient): Promise<AdminStat[]> {
   ]);
 
   return [
-    { slug: "students", value: students.count ?? 0 },
-    { slug: "tutor-accounts", value: tutors.count ?? 0 },
-    { slug: "pending-applications", value: pending.count ?? 0 },
-    { slug: "approved-tutors", value: approved.count ?? 0 },
-    { slug: "rejected-applications", value: rejected.count ?? 0 },
-    { slug: "upcoming-appointments", value: upcoming.count ?? 0 },
-    { slug: "availability", value: windows.count ?? 0 },
+    { slug: "students", value: countOf(students) },
+    { slug: "tutor-accounts", value: countOf(tutors) },
+    { slug: "pending-applications", value: countOf(pending) },
+    { slug: "approved-tutors", value: countOf(approved) },
+    { slug: "rejected-applications", value: countOf(rejected) },
+    { slug: "upcoming-appointments", value: countOf(upcoming) },
+    { slug: "availability", value: countOf(windows) },
   ];
 }
 

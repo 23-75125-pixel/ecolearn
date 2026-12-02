@@ -32,8 +32,8 @@ export function TutorProfileView({ tutor, slots, canBook }: { tutor: Tutor; slot
           avatarUrl={profile?.avatar_url}
           size="lg"
         />
-        <div className="space-y-1.5">
-          <h1 className={TITLE}>
+        <div className="min-w-0 space-y-1.5">
+          <h1 className={cn(TITLE, "break-words")}>
             {profile?.first_name} {profile?.last_name}
           </h1>
           <Badge tone="success">Verified tutor</Badge>
@@ -41,7 +41,7 @@ export function TutorProfileView({ tutor, slots, canBook }: { tutor: Tutor; slot
       </div>
 
       {tutor.headline && <p className={cn(SECTION, "mt-8")}>{tutor.headline}</p>}
-      {tutor.bio && <p className={cn(SUBTEXT, "mt-2 leading-6")}>{tutor.bio}</p>}
+      {tutor.bio && <p className={cn(SUBTEXT, "mt-2 break-words leading-6")}>{tutor.bio}</p>}
 
       {subjects.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -72,7 +72,7 @@ export function TutorProfileView({ tutor, slots, canBook }: { tutor: Tutor; slot
               const Icon = online ? Video : MapPin;
               return (
                 <li key={slot.id} data-testid="open-slot" className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className={ITEM_TITLE}>{formatSlotDate(slot.slot_date)}</p>
                     <p className={SUBTEXT}>
                       {formatTimeRange(slot.start_time, slot.end_time)}

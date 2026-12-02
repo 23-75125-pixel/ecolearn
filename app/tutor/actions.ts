@@ -5,7 +5,9 @@ import { requireRoleClient } from "@/lib/auth/session";
 import type { DbClient } from "@/lib/supabase/types";
 import type { AppointmentActionState } from "@/lib/appointments/types";
 import { appTimeToDate } from "@/lib/utils/datetime";
+import { CONNECTION_MESSAGE, isConnectionFailure } from "@/lib/utils/connection";
 import { friendlyDatabaseMessage } from "@/lib/utils/db-errors";
+import { diffIds } from "@/lib/utils/id-diff";
 import { parseUuid, uuidSchema } from "@/lib/validations/common";
 import {
   CREDENTIAL_FILE_TYPES,
@@ -26,14 +28,24 @@ export type TutorFormState = {
  * Tutor application
  * ------------------------------------------------------------------------- */
 
-/** A tutor has at most one application, so it is found by the signed-in user — never by an id from the form. */
-async function findApplication(supabase: DbClient, tutorId: string) {
-  const { data } = await supabase
+/**
+ * A tutor has at most one application, so it is found by the signed-in user — never by an id from the form.
+ * A failed lookup is reported as an error, never as "no application": treating it as "none yet" would try
+ * to create a second application for a tutor who already has one.
+ */
+async function findApplication(
+  supabase: DbClient,
+  tutorId: string,
+): Promise<{ existing: { id: string; hasCredential: boolean } | null } | { error: string }> {
+  const { data, error } = await supabase
     .from("tutor_applications")
     .select("id, tutor_credentials(id)")
     .eq("tutor_id", tutorId)
     .maybeSingle();
-  return data ? { id: data.id, hasCredential: data.tutor_credentials.length > 0 } : null;
+  if (error) {
+    return { error: isConnectionFailure(error) ? CONNECTION_MESSAGE : "We couldn't check your existing application. Please try again." };
+  }
+  return { existing: data ? { id: data.id, hasCredential: data.tutor_credentials.length > 0 } : null };
 }
 
 /** Updates the existing application, or creates it as a draft. */
@@ -61,7 +73,7 @@ async function saveApplicationRow(
       .update(row)
       .eq("id", existingId)
       .eq("tutor_id", tutorId);
-    if (error) return { error: "Unable to save your application. Please check the details and try again." };
+    if (error) return { error: friendlyDatabaseMessage(error, "Unable to save your application. Please check the details and try again.") };
     return { id: existingId };
   }
 
@@ -70,22 +82,48 @@ async function saveApplicationRow(
     .insert({ ...row, tutor_id: tutorId, status: "draft" })
     .select("id")
     .single();
-  if (error || !created) return { error: "Unable to submit your application. Please try again." };
+  if (error || !created) {
+    return { error: error ? friendlyDatabaseMessage(error, "Unable to submit your application. Please try again.") : "Unable to submit your application. Please try again." };
+  }
   return { id: created.id };
 }
 
-/** Replaces the subject selection for an application. Returns an error message or null. */
+/**
+ * Makes the saved subjects match the selection: new ones are added first and
+ * unselected ones removed after. If the connection drops half-way the
+ * application keeps its previous subjects instead of ending up with none.
+ * Returns an error message or null.
+ */
 async function replaceApplicationSubjects(
   supabase: DbClient,
   applicationId: string,
   subjectIds: string[],
 ): Promise<string | null> {
-  await supabase.from("tutor_application_subjects").delete().eq("application_id", applicationId);
+  const failure = "Application saved, but subjects could not be saved. Please try again.";
 
-  const { error } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from("tutor_application_subjects")
-    .insert(subjectIds.map((subject_id) => ({ application_id: applicationId, subject_id })));
-  return error ? "Application saved, but subjects could not be saved." : null;
+    .select("subject_id")
+    .eq("application_id", applicationId);
+  if (readError) return failure;
+
+  const { toAdd, toRemove } = diffIds((existing ?? []).map((row) => row.subject_id), subjectIds);
+
+  if (toAdd.length > 0) {
+    const { error } = await supabase
+      .from("tutor_application_subjects")
+      .insert(toAdd.map((subject_id) => ({ application_id: applicationId, subject_id })));
+    if (error) return failure;
+  }
+  if (toRemove.length > 0) {
+    const { error } = await supabase
+      .from("tutor_application_subjects")
+      .delete()
+      .eq("application_id", applicationId)
+      .in("subject_id", toRemove);
+    if (error) return failure;
+  }
+  return null;
 }
 
 /** A display-safe copy of the uploaded file name (no paths, no control characters). */
@@ -110,7 +148,11 @@ async function saveCredential(
   const { error: uploadError } = await supabase.storage
     .from("tutor-credentials")
     .upload(storagePath, file, { contentType: file.type, upsert: false });
-  if (uploadError) return "Application saved, but the credential upload failed.";
+  if (uploadError) {
+    return isConnectionFailure({ code: "", message: uploadError.message })
+      ? "Application saved, but the upload was interrupted by your connection. Please submit again to retry the upload."
+      : "Application saved, but the credential upload failed. Please try again.";
+  }
 
   const { error: recordError } = await supabase.from("tutor_credentials").insert({
     application_id: applicationId,
@@ -120,7 +162,12 @@ async function saveCredential(
     mime_type: file.type,
     file_size: file.size,
   });
-  return recordError ? "Application saved, but the credential record failed." : null;
+  if (recordError) {
+    // Do not leave a file behind that no record points to.
+    await supabase.storage.from("tutor-credentials").remove([storagePath]);
+    return "Application saved, but the credential record failed. Please try again.";
+  }
+  return null;
 }
 
 /** Marks a saved application as pending admin review. Returns an error message or null. */
@@ -143,7 +190,9 @@ export async function saveTutorApplication(
 ): Promise<TutorFormState> {
   const { profile, supabase } = await requireRoleClient("tutor");
 
-  const existing = await findApplication(supabase, profile.id);
+  const found = await findApplication(supabase, profile.id);
+  if ("error" in found) return { error: found.error };
+  const existing = found.existing;
   const parsed = parseApplicationForm(formData, { hasCredential: existing?.hasCredential ?? false });
   if ("errors" in parsed) return { fieldErrors: parsed.errors };
 
@@ -184,27 +233,43 @@ export async function saveTutorSubjects(
     .select("id")
     .eq("is_active", true)
     .in("id", uniqueSubjectIds);
-  if (subjectsError || activeSubjects.length !== uniqueSubjectIds.length) {
+  if (subjectsError) return { error: friendlyDatabaseMessage(subjectsError, "Unable to check the subjects. Please try again.") };
+  if (activeSubjects.length !== uniqueSubjectIds.length) {
     return { error: "Choose only active subjects from the catalog." };
   }
 
-  const { data: tutorProfile } = await supabase
+  const { data: tutorProfile, error: tutorProfileError } = await supabase
     .from("tutor_profiles")
     .select("id")
     .eq("profile_id", profile.id)
     .maybeSingle();
+  if (tutorProfileError) return { error: friendlyDatabaseMessage(tutorProfileError, "Unable to load your tutor profile. Please try again.") };
   if (!tutorProfile) return { error: "Your tutor profile is not ready yet." };
 
-  const { error: deleteError } = await supabase
+  // Add the new subjects first and remove the unselected ones after, so a dropped connection
+  // half-way never leaves the tutor with no subjects (and out of the directory).
+  const { data: currentRows, error: currentError } = await supabase
     .from("tutor_subjects")
-    .delete()
+    .select("subject_id")
     .eq("tutor_profile_id", tutorProfile.id);
-  if (deleteError) return { error: "Unable to update your subjects. Please try again." };
+  if (currentError) return { error: friendlyDatabaseMessage(currentError, "Unable to update your subjects. Please try again.") };
 
-  const { error: insertError } = await supabase.from("tutor_subjects").insert(
-    uniqueSubjectIds.map((subject_id) => ({ tutor_profile_id: tutorProfile.id, subject_id })),
-  );
-  if (insertError) return { error: "Unable to save your subjects. Please try again." };
+  const { toAdd, toRemove } = diffIds((currentRows ?? []).map((row) => row.subject_id), uniqueSubjectIds);
+
+  if (toAdd.length > 0) {
+    const { error: insertError } = await supabase.from("tutor_subjects").insert(
+      toAdd.map((subject_id) => ({ tutor_profile_id: tutorProfile.id, subject_id })),
+    );
+    if (insertError) return { error: friendlyDatabaseMessage(insertError, "Unable to save your subjects. Please try again.") };
+  }
+  if (toRemove.length > 0) {
+    const { error: deleteError } = await supabase
+      .from("tutor_subjects")
+      .delete()
+      .eq("tutor_profile_id", tutorProfile.id)
+      .in("subject_id", toRemove);
+    if (deleteError) return { error: friendlyDatabaseMessage(deleteError, "Unable to update your subjects. Please try again.") };
+  }
 
   revalidatePath("/tutor/dashboard");
   revalidatePath("/tutors");
@@ -215,13 +280,18 @@ export async function saveTutorSubjects(
  * Availability
  * ------------------------------------------------------------------------- */
 
-async function getTutorProfileId(supabase: DbClient, profileId: string): Promise<string | null> {
-  const { data } = await supabase
+/** The tutor's profile id, or an error message (a failed lookup is not the same as "no profile"). */
+async function getTutorProfileId(
+  supabase: DbClient,
+  profileId: string,
+): Promise<{ id: string | null } | { error: string }> {
+  const { data, error } = await supabase
     .from("tutor_profiles")
     .select("id")
     .eq("profile_id", profileId)
     .maybeSingle();
-  return data?.id ?? null;
+  if (error) return { error: friendlyDatabaseMessage(error, "Unable to load your tutor profile. Please try again.") };
+  return { id: data?.id ?? null };
 }
 
 export async function createAvailability(
@@ -230,7 +300,9 @@ export async function createAvailability(
 ): Promise<TutorFormState> {
   const { profile, supabase } = await requireRoleClient("tutor");
 
-  const tutorProfileId = await getTutorProfileId(supabase, profile.id);
+  const lookup = await getTutorProfileId(supabase, profile.id);
+  if ("error" in lookup) return { error: lookup.error };
+  const tutorProfileId = lookup.id;
   if (!tutorProfileId) return { error: "Your tutor profile is not ready yet." };
 
   const parsed = availabilitySchema.safeParse({
@@ -281,7 +353,9 @@ export async function deleteAvailability(
   const { profile, supabase } = await requireRoleClient("tutor");
 
   const availabilityId = parseUuid(formData, "availabilityId");
-  const tutorProfileId = await getTutorProfileId(supabase, profile.id);
+  const lookup = await getTutorProfileId(supabase, profile.id);
+  if ("error" in lookup) return { error: lookup.error };
+  const tutorProfileId = lookup.id;
   if (!availabilityId || !tutorProfileId) return { error: "This availability window could not be found." };
 
   const { error } = await supabase
@@ -378,7 +452,7 @@ export async function updateTutorProfile(
     .from("tutor_profiles")
     .update({ headline: parsed.data.headline ?? null, bio: parsed.data.bio ?? null })
     .eq("profile_id", profile.id);
-  if (error) return { error: "Unable to update your public profile." };
+  if (error) return { error: friendlyDatabaseMessage(error, "Unable to update your public profile. Please try again.") };
 
   revalidatePath("/tutor/dashboard");
   revalidatePath("/tutors", "layout");

@@ -32,7 +32,7 @@ python3 -m unittest discover -s selenium_tests -t . -v
 Check the required runtimes:
 
 ```bash
-node --version       # Node.js 20.9+ (Node.js 22 LTS recommended)
+node --version       # Node.js 20 or newer
 npm --version
 python3 --version    # Python 3.9 or newer
 ```
@@ -40,7 +40,7 @@ python3 --version    # Python 3.9 or newer
 Install the JavaScript dependencies:
 
 ```bash
-npm ci
+npm install
 ```
 
 Create a Python virtual environment and install Selenium:
@@ -62,15 +62,13 @@ Install Chrome or Chromium if no browser is available. On Ubuntu/Debian:
 
 ```bash
 sudo apt update
-sudo apt install -y chromium chromium-driver
+sudo apt install -y chromium
 ```
 
 On systems that provide Google Chrome, install it from the official Google
-Chrome package instead. The Debian/Ubuntu `chromium-driver` package should match the installed
-Chromium version. Verify both versions before running tests. Selenium Manager
-can also resolve a compatible driver when network access is available; for
-reproducible/offline runs, use the system driver and set `CHROMEDRIVER_BINARY`
-if it is not found automatically.
+Chrome package instead. ChromeDriver does not normally need a separate install:
+Selenium Manager downloads a compatible driver automatically. If your system
+requires an explicit driver, install it and set `CHROMEDRIVER_BINARY`.
 
 Verify the browser and optional driver:
 
@@ -79,8 +77,6 @@ which python3
 which chromium
 which google-chrome
 which chromedriver
-chromium --version
-chromedriver --version
 ```
 
 If Chromium is installed at a non-standard path, configure it in
@@ -103,7 +99,7 @@ Set-Location "$HOME\Downloads\ecolearn-main-refactored\ecolearn-main"
 Check the required runtimes:
 
 ```powershell
-node --version       # Node.js 20.9+ (Node.js 22 LTS recommended)
+node --version       # Node.js 20 or newer
 npm --version
 py --version         # Python 3.9 or newer
 ```
@@ -111,7 +107,7 @@ py --version         # Python 3.9 or newer
 Install the JavaScript dependencies:
 
 ```powershell
-npm ci
+npm install
 ```
 
 Create and activate a Python virtual environment:
@@ -210,46 +206,36 @@ Run the production build check:
 npm run build
 ```
 
-## 5. Backend and database automation
+## 5. Database tests
 
-**Recommended backend test stack for this repository:** Vitest for TypeScript
-unit/domain tests, plus the existing PostgreSQL integration suite for database
-constraints, functions, role checks, and RLS behavior. Selenium is reserved for
-browser-level user journeys; it is not the backend API test runner.
-
-Run the TypeScript backend/domain tests:
+Database tests require a PostgreSQL/Supabase database with all migrations and
+seed data applied. For a local Supabase stack:
 
 ```bash
-npm test -- --reporter=dot
-```
-
-Run the SQL integration/security suite:
-
-```bash
-# Set this to a dedicated local/test PostgreSQL database; never production.
-export DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
-npm run test:db
-```
-
-The SQL suite expects all project migrations and `supabase/seed/seed.sql` to
-have been applied. It runs its assertions inside a transaction and rolls the
-transaction back. The archive currently does not contain `supabase/config.toml`,
-so `supabase start` is not ready to run from this checkout as-is. Initialize and
-review a Supabase local configuration before using the CLI:
-
-```bash
-npx supabase@latest init
 npx supabase@latest start
+DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' npm run test:db
 ```
 
-Then verify the local database URL printed by the CLI before setting
-`DATABASE_URL`. Do not run database tests against production data.
+For a linked remote project, use a dedicated test database and its connection
+string. Do not run database tests against production data.
 
-For future HTTP Route Handlers, add request-level integration tests with Vitest
-and the standard `fetch` API (or Playwright's API request client if that package
-is deliberately adopted). This repository currently exposes its main backend
-operations through Next.js Server Actions and Supabase SQL/RPC, so adding a
-separate API testing dependency now would be unnecessary.
+## 5A. Backend API / RLS tests (Vitest + supabase-js)
+
+The backend is Server Actions plus Postgres (RLS, RPC functions, triggers), so
+there is no REST controller layer to test with Postman-style tools. Backend
+automation is therefore layered:
+
+| Layer | Tool | Command |
+|---|---|---|
+| Domain logic | Vitest | `npm test` |
+| In-database business rules | SQL script via `psql` | `npm run test:db` |
+| Exposed API and RLS as anon/student/tutor/admin | Vitest + `@supabase/supabase-js` | `npm run test:api` |
+
+`npm run test:api` reads `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` from `.env.local` and the `E2E_*` accounts from
+`.env.e2e.local`. It uses no service-role key. It fails (it does not silently
+skip) when a variable is missing, and lists only variable names. Use a test
+project: every write it attempts is expected to be rejected.
 
 ## 6. Prepare the three E2E accounts
 
@@ -408,14 +394,17 @@ needs to be executed against the configured environment.
 |---|---|---|---:|---|
 | V-01 | `tests/cn.test.ts` | CSS class-name merging utility | 6 | **PASS** |
 | V-02 | `tests/common.test.ts` | UUID parsing and empty-value normalization | 10 | **PASS** |
-| V-03 | `tests/datetime.test.ts` | Date, time, timezone, and formatting utilities | 10 | **PASS** |
+| V-03 | `tests/datetime.test.ts` | Date, time, timezone, and formatting utilities | 12 | 10 **PASS** (recorded), 2 new: re-run `npm test` |
 | V-04 | `tests/validations.test.ts` | Auth, tutor, availability, booking, profile, and file schemas | 42 | **PASS** |
 | V-05 | `tests/appointment-rules.test.ts` | Cancellation, expiration, and appointment view rules | 13 | **PASS** |
 | V-06 | `tests/access.test.ts` | Role-based route and access rules | 8 | **PASS** |
 | V-07 | `tests/safe-redirect.test.ts` | Open-redirect prevention | 3 | **PASS** |
 | V-08 | `tests/db-errors.test.ts` | Database-error to user-message mapping | 4 | **PASS** |
 | V-09 | `tests/relations.test.ts` | Supabase relation response normalization | 6 | **PASS** |
-| **Total** | **9 modules** | **Unit and domain logic coverage** | **102 directly listed cases** | **139 Vitest tests passed** |
+| V-10 | `tests/resilient-fetch.test.ts` | Request time limits, retry-only-reads policy | 11 | NEW: re-run `npm test` |
+| V-11 | `tests/connection.test.ts` | Connection failure vs. refusal detection and messages | 5 | NEW: re-run `npm test` |
+| V-12 | `tests/id-diff.test.ts` | Non-destructive subject-list updates | 4 | NEW: re-run `npm test` |
+| **Total** | **12 modules** | **Unit and domain logic coverage** | **124 directly listed cases** | **139 recorded as passed before this change; re-run `npm test`** |
 
 Run the Vitest plan with:
 
@@ -432,13 +421,14 @@ npm test -- --reporter=dot
 | S-03 | `test_auth.py` | Login, registration, signup, and password flows | 24 | **NOT RUN** |
 | S-04 | `test_forgot_password.py` | Forgot/reset-password UI flows | 7 | **NOT RUN** |
 | S-05 | `test_home.py` | Homepage navigation and visible content | 3 | **NOT RUN** |
-| S-06 | `test_landing.py` | Hero, subjects, FAQ, and landing interactions | 19 | **NOT RUN** |
+| S-06 | `test_landing.py` | Hero, subjects, FAQ, and landing interactions | 20 | **NOT RUN** |
 | S-07 | `test_navigation.py` | Navbar and role navigation | 4 | **NOT RUN** |
 | S-08 | `test_regression.py` | Public-page regression coverage | 14 | **NOT RUN** |
-| S-09 | `test_sessions.py` | Availability, booking, confirmation, cancellation, and session modes | 26 | **NOT RUN** |
+| S-09 | `test_sessions.py` | Availability, booking, confirmation, cancellation, and session modes | 27 | **NOT RUN** |
 | S-10 | `test_tutor_directory.py` | Tutor directory, search, filters, and profiles | 6 | **NOT RUN** |
 | S-11 | `test_vetting.py` | Tutor application and admin vetting workflow | 10 | **NOT RUN** |
-| **Total** | **11 modules** | **Browser-level E2E coverage** | **132 defined cases** | **Requires configured accounts and a running app** |
+| S-12 | `test_resilience.py` | Friendly 404, kept input after errors, dialog keyboard, offline banner | 6 | **NOT RUN** |
+| **Total** | **12 modules** | **Browser-level E2E coverage** | **140 defined cases** | **Requires configured accounts and a running app** |
 
 The Selenium result is intentionally **NOT RUN** in this plan until the
 current three accounts are configured and the app is started. Earlier E2E
@@ -446,11 +436,9 @@ attempts were not a valid full-pass result because account role/profile state
 and environment setup were incomplete. Do not report those attempts as
 passed.
 
-The current homepage no longer displays the interactive **Book a session /
-Pick a time** preview. Before running Selenium, update or remove any legacy
-browser assertions that still expect that preview. The current homepage
-subject tests should instead verify that active subjects returned by the
-database catalog appear in the subject explorer.
+The legacy `HeroBookingPreviewTests` (which asserted the removed **Pick a
+time** preview) were replaced by `HeroTests`, which assert the hero as it is
+rendered today. These replacement tests have not been executed yet.
 
 Run the Selenium plan with:
 
@@ -509,3 +497,19 @@ example:
 npm run test:e2e -- selenium_tests.test_access_control -v
 npm run test:e2e -- selenium_tests.test_sessions.TutorSessionTests.test_in_person_sessions_show_the_place_not_a_link -v
 ```
+
+
+## 9. Reliability and slow-network behaviour (what changed and how to check it)
+
+| Area | Behaviour now | How to verify |
+|---|---|---|
+| Slow or dropped connection | Server requests time out after 8 s (60 s for file uploads). Reads retry once on a brief network error or 502/503/504. Writes are never retried. | `npm test` (`resilient-fetch.test.ts`) |
+| Page fails to load | Every section has a "Try again" screen, a loading skeleton, and a friendly 404. | Stop Supabase, open `/tutor/dashboard`: expect the retry screen, not a raw error. |
+| Offline | A banner says so and disappears when the connection returns. | `selenium_tests.test_resilience` |
+| Failed queries | Tutor dashboard, tutor directory/profile/open times throw (retry screen) instead of showing a false "no application", "not found" or "no times". | Same as above |
+| Admin counts | A count that fails to load shows "-" and a notice, never 0. | Block the `profiles` table, reload `/admin/dashboard`. |
+| Forms | A failed save keeps what was typed (login, register, application, availability, booking, cancel, review, subjects, profile). | `selenium_tests.test_resilience` (sign-in, register) |
+| Subjects | Saving subjects adds new ones first, then removes unselected ones, so a dropped connection cannot leave a tutor with none. | Manual: change subjects with the network throttled |
+| Destructive actions | Removing an availability window asks for confirmation; Approve/Reject disable while sending. | `selenium_tests.test_sessions` |
+| Removing a window | Only a session still ahead blocks removal; cancelled, finished or expired history does not (migration 0011). | `npm run test:db` |
+| Sign-in messages | A connection failure says so instead of "Invalid email or password". | Manual: sign in with the network offline |

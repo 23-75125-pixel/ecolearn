@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   appTimeToDate,
   formatClock,
+  formatDateInAppTimeZone,
   formatSlotDate,
   formatTimeRange,
   shortTime,
@@ -70,5 +71,17 @@ describe("formatSlotDate", () => {
 describe("formatTimeRange", () => {
   it("joins two clock times", () => {
     expect(formatTimeRange("09:00:00", "10:30:00")).toBe("9:00 AM to 10:30 AM");
+  });
+});
+
+describe("formatDateInAppTimeZone", () => {
+  it("shows the date in the app's time zone, not the server's", () => {
+    // 20:30 UTC on Dec 1 is already 04:30 on Dec 2 in Manila (UTC+8).
+    expect(formatDateInAppTimeZone("2026-12-01T20:30:00Z")).toBe("Dec 2, 2026");
+    expect(formatDateInAppTimeZone("2026-12-01T10:00:00Z")).toBe("Dec 1, 2026");
+  });
+
+  it("returns an empty string for an invalid timestamp", () => {
+    expect(formatDateInAppTimeZone("not a date")).toBe("");
   });
 });

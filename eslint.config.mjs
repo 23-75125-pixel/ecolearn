@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Python virtual environment for the Selenium tests (see docs/RUN_AND_TEST_GUIDE.md).
+    ".venv/**",
   ]),
 ]);
 

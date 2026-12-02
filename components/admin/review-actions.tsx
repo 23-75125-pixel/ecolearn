@@ -12,6 +12,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label, FieldError } from "@/components/ui/label";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, ICON, ICON_INLINE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
@@ -24,7 +25,7 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
     approveApplication,
     initialState,
   );
-  const [rejectState, rejectAction] = useActionState(
+  const [rejectState, rejectAction, rejectPending] = useActionState(
     rejectApplication,
     initialState,
   );
@@ -33,9 +34,13 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
     initialState,
   );
 
+  // The reasons are long free text: keep them if the request fails (slow or dropped connection).
+  const { formRef: rejectFormRef, onSubmit: onRejectSubmit } = useKeepFormOnError(rejectAction, rejectState);
+  const { formRef: revisionFormRef, onSubmit: onRevisionSubmit } = useKeepFormOnError(revisionAction, revisionState);
+
   if (mode === "reject") {
     return (
-      <form action={rejectAction} className={PANEL}>
+      <form ref={rejectFormRef} onSubmit={onRejectSubmit} className={PANEL}>
         <input type="hidden" name="applicationId" value={applicationId} />
         <div>
           <Label htmlFor="reject-reason">Reason for rejection</Label>
@@ -46,6 +51,7 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
           <ConfirmSubmit
             message="Reject this tutor application? This decision will be sent to the tutor."
             className={buttonClasses()}
+            pending={rejectPending}
           >
             <X className={ICON_INLINE} />
             Confirm rejection
@@ -60,7 +66,7 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
 
   if (mode === "revision") {
     return (
-      <form action={revisionAction} className={PANEL}>
+      <form ref={revisionFormRef} onSubmit={onRevisionSubmit} className={PANEL}>
         <input type="hidden" name="applicationId" value={applicationId} />
         <div>
           <Label htmlFor="revision-reason">What needs to be corrected?</Label>

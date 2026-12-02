@@ -11,6 +11,7 @@
     "test:e2e": "node scripts/run-e2e-tests.mjs",
     "db:types": "supabase gen types typescript --linked --schema public > types/database.types.ts",
     "test": "vitest run",
+    "test:api": "vitest run --config vitest.api.config.ts",
     "typecheck": "tsc --noEmit",
     "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/session_flow.test.sql"
   },

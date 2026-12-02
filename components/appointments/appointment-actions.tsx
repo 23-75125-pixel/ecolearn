@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, ICON_INLINE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 import type { AppointmentAction } from "@/lib/appointments/types";
@@ -53,6 +54,7 @@ export function CancelAppointmentForm({
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(action, null);
   const fieldId = `cancel-reason-${appointmentId}`;
+  const { formRef, onSubmit } = useKeepFormOnError(formAction, state);
 
   if (!open) {
     return (
@@ -64,7 +66,7 @@ export function CancelAppointmentForm({
   }
 
   return (
-    <form action={formAction} className={cn("w-full space-y-3 rounded-md p-3", BORDER)}>
+    <form ref={formRef} onSubmit={onSubmit} className={cn("w-full space-y-3 rounded-md p-3", BORDER)}>
       <input type="hidden" name="appointmentId" value={appointmentId} />
       <div>
         <Label htmlFor={fieldId}>{reasonRequired ? "Reason (the student will see this)" : "Reason (optional)"}</Label>

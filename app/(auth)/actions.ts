@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { ROLE_HOME } from "@/lib/constants/roles";
 import { createClient } from "@/lib/supabase/server";
+import { CONNECTION_MESSAGE, isAuthServiceUnavailable } from "@/lib/utils/connection";
+import { friendlyDatabaseMessage } from "@/lib/utils/db-errors";
 import { safeRedirectPath } from "@/lib/utils/safe-redirect";
 import { getSiteUrl } from "@/lib/utils/site-url";
 import {
@@ -53,18 +55,25 @@ export async function signIn(_prevState: FormState, formData: FormData): Promise
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
+    // A dropped connection is not a wrong password: say so, so nobody resets a password that was fine.
+    if (isAuthServiceUnavailable(error)) return { error: CONNECTION_MESSAGE };
     if (error.code === "email_not_confirmed") {
       return { error: "Please verify your email address first, then sign in again." };
+    }
+    if (error.code === "over_request_rate_limit") {
+      return { error: "Too many attempts. Please wait a minute and try again." };
     }
     // Deliberately generic — never confirm whether the email is registered.
     return { error: "Invalid email or password." };
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", data.user.id)
     .maybeSingle();
+  // Without the profile the role is unknown: sending someone to the wrong section would only bounce them back.
+  if (profileError) return { error: "You're signed in, but we couldn't load your account. Please try signing in again." };
 
   const role: AppRole = profile?.role ?? "student";
   const next = safeRedirectPath(formData.get("next"), ROLE_HOME[role]);
@@ -108,6 +117,10 @@ export async function signUp(_prevState: FormState, formData: FormData): Promise
   });
 
   if (error) {
+    if (isAuthServiceUnavailable(error)) return { error: CONNECTION_MESSAGE };
+    if (error.code === "over_email_send_rate_limit") {
+      return { error: "Too many sign-up emails were sent. Please wait a minute and try again." };
+    }
     return {
       error:
         error.code === "user_already_exists"
@@ -167,7 +180,7 @@ export async function completeSignup(_prevState: FormState, formData: FormData):
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("complete_signup", { p_role: parsed.data.role ?? null });
-  if (error) return { error: "We couldn't finish setting up your account. Please try again." };
+  if (error) return { error: friendlyDatabaseMessage(error, "We couldn't finish setting up your account. Please try again.") };
 
   // Read the role again: the database may have changed it just now.
   const { data: updated } = await supabase.from("profiles").select("role").eq("id", profile.id).single();
@@ -189,6 +202,7 @@ export async function requestPasswordReset(_prevState: FormState, formData: Form
     redirectTo: callbackUrl("/reset-password"),
   });
 
+  if (error && isAuthServiceUnavailable(error)) return { error: CONNECTION_MESSAGE };
   if (error?.code === "over_email_send_rate_limit") {
     return { error: "Too many requests. Please wait a minute and try again." };
   }
@@ -210,11 +224,14 @@ export async function updatePassword(_prevState: FormState, formData: FormData):
   const supabase = await createClient();
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
+  if (userError && isAuthServiceUnavailable(userError)) return { error: CONNECTION_MESSAGE };
   if (!user) return { error: "Your reset link has expired. Please request a new one." };
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
+    if (isAuthServiceUnavailable(error)) return { error: CONNECTION_MESSAGE };
     return {
       error:
         error.code === "same_password"

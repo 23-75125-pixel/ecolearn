@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, ICON_INLINE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
@@ -15,6 +16,7 @@ export function BookingForm({ slotId, timeLabel }: { slotId: string; timeLabel: 
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(bookSlot, null as BookingState);
   const noteId = `booking-note-${slotId}`;
+  const { formRef, onSubmit } = useKeepFormOnError(action, state);
 
   if (!open) {
     return (
@@ -26,7 +28,7 @@ export function BookingForm({ slotId, timeLabel }: { slotId: string; timeLabel: 
   }
 
   return (
-    <form action={action} className={cn("w-full space-y-3 rounded-md p-3 sm:w-80", BORDER)}>
+    <form ref={formRef} onSubmit={onSubmit} className={cn("w-full min-w-0 space-y-3 rounded-md p-3 sm:w-80", BORDER)}>
       <input type="hidden" name="slotId" value={slotId} />
       <div>
         <Label htmlFor={noteId}>Note for your tutor (optional)</Label>

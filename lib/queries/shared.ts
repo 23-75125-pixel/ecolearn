@@ -15,6 +15,21 @@ export async function getActiveSubjects(client: DbClient) {
   return data ?? [];
 }
 
+/**
+ * Same list, but a failed request throws instead of returning an empty list.
+ * Use it where an empty list would be misleading (forms that ask the person to
+ * pick subjects), and keep getActiveSubjects for pages that can simply omit it.
+ */
+export async function getActiveSubjectsOrThrow(client: DbClient) {
+  const { data, error } = await client
+    .from("subjects")
+    .select("id, name")
+    .eq("is_active", true)
+    .order("name");
+  if (error) throw new Error(`Could not load subjects: ${error.message}`);
+  return data ?? [];
+}
+
 export async function getAllSubjects(client: DbClient) {
   const { data } = await client
     .from("subjects")

@@ -1,24 +1,5 @@
 # What changed in this version
 
-# Engineering update — November 30, 2026
-
-- Selenium now creates one Chrome WebDriver per `unittest` test class instead
-  of launching a browser for every test. Each test closes extra tabs and clears
-  cookies plus origin Web Storage before running; tests that require two users
-  still use a separate browser. This is a startup optimization, not a measured
-  performance claim: timing must be captured on the target machine.
-- Reduced nonessential Chromium startup work by disabling extensions,
-  background networking, sync, default apps, notifications, and first-run UI.
-  Images remain enabled because landing-page tests validate image loading.
-- Updated setup instructions to prefer `npm ci` and documented the backend
-  test split: Vitest for TypeScript/domain logic and the existing PostgreSQL
-  suite for database functions, constraints, and RLS behavior.
-- Corrected the database-test setup guidance: this archive has no
-  `supabase/config.toml`, so the local Supabase CLI stack must be initialized
-  and reviewed before `supabase start` can be used.
-
-## Existing version notes
-
 ## Bugs fixed
 
 | Problem | Cause | Fix |
@@ -52,3 +33,29 @@
 - Vitest: 139 tests (access matrix for every role, appointment rules, validation, error messages).
 - SQL: 25 checks in `supabase/tests/session_flow.test.sql`.
 - Selenium: 98 tests in `selenium_tests/`, rewritten so each test asserts the behaviour its requirement describes (the old suite contained tests with no assertions, assertions inside `try/except: pass`, and checks that could never fail).
+
+## Test tooling update
+- Selenium: replaced stale `HeroBookingPreviewTests` (removed hero preview) with `HeroTests`.
+- Added `api-tests/` + `vitest.api.config.ts` + `npm run test:api` (API/RLS tests, derived from migrations 0002/0004/0008). Not yet executed against a live project.
+- Added opt-in `api` CI job; documented in testing.md and README.md.
+
+## Reliability, usability and security pass
+Network: `lib/supabase/fetch.ts` (timeouts by service, one retry for safe reads), error boundaries (`app/error.tsx`, `app/global-error.tsx`, per-role `error.tsx`), loading skeletons (`loading.tsx`), friendly 404, offline banner.
+Tutor: dashboard queries throw on failure instead of showing a false "start application" form; application lookup no longer treats an error as "none" (prevented duplicate-insert attempts); subjects saved add-then-remove; orphaned credential uploads cleaned up; independent queries run in parallel; availability removal confirms.
+Admin: review queue first, in-page navigation, failed counts shown as "-" not 0, timezone-correct dates, pending guards on Approve/Reject, consistent alerts in the subject manager.
+Student/public: tutor directory, profile and open-time queries throw on failure (no false "not found" / "no times"); directory distinguishes "no tutors yet" from "no match"; long names wrap.
+Auth: network failures are reported as such; rate-limit messages; sign-in profile lookup failure handled; typed values kept after a failed attempt.
+Dialogs: Escape closes, focus moves in and returns, Tab stays inside, page scroll locked, panel fits small screens.
+Tests: 22 new Vitest cases, 7 new Selenium cases (see testing.md section 9).
+
+## Fix: a tutor could not remove an availability window
+Cause (database, `availability_before_delete`): (1) a request the tutor never confirmed stays `scheduled` after its time
+passes; the app shows it as "Not confirmed in time" with no Cancel button (and `cancel_appointment` refuses a session that
+already started), yet it counted as an "active appointment" and locked the window forever; (2) ANY appointment, even a
+cancelled one, blocked removal ("appointment history") because `appointments.slot_id` has no ON DELETE action.
+Fix: migration `0011_removable_availability.sql`. Only a scheduled/confirmed session that is still ahead blocks removal;
+unbooked slots are deleted; slots that carry history are kept and detached (`ON DELETE SET NULL`) and can never be booked again;
+the one-slot-per-start-time rule applies only to slots that still belong to a window, so a time can be offered again;
+the slot generator no longer tries to delete reopened slots that carry history. No appointment or history row is deleted.
+Test: `supabase/tests/session_flow.test.sql` replaced the check that required the old behaviour and added the cases above.
+**Not executed** (no PostgreSQL available when this was written): run `npm run test:db` on a copy before production.

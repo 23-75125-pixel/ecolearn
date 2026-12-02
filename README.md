@@ -18,17 +18,18 @@ The complete presentation and test setup is documented in
 
 ## Prerequisites
 
-- Node.js 20.9+ (Node.js 22 LTS recommended)
+- Node.js 20+
 - A [Supabase](https://supabase.com) project (free tier is fine), **or**
   the [Supabase CLI](https://supabase.com/docs/guides/cli) for local dev
   via Docker
 
 ## Setup
 
-1. **Install the exact locked dependencies** from `package-lock.json`:
+1. **Install dependencies** (not included in this delivery - see note
+   below):
 
    ```bash
-   npm ci
+   npm install
    ```
 
 2. **Configure environment variables.** Copy `.env.example` to `.env.local`
@@ -46,29 +47,16 @@ The complete presentation and test setup is documented in
 
 3. **Run the database migrations.**
 
-   This archive contains the SQL migrations but does not contain
-   `supabase/config.toml`. For a new local Supabase setup, initialize and review
-   the CLI configuration once, then start the local stack:
+   With the Supabase CLI, against a local dev stack:
 
    ```bash
-   npx supabase@latest init
-   npx supabase@latest start
-   npx supabase@latest db reset
-   ```
-
-   `db reset` applies migrations and any seed paths configured in
-   `supabase/config.toml`. The repository seed file is
-   `supabase/seed/seed.sql`; if it is not listed under `[db.seed].sql_paths`,
-   apply it explicitly to the local database after reviewing its contents:
-
-   ```bash
-   psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' \
-     -v ON_ERROR_STOP=1 -f supabase/seed/seed.sql
+   supabase start
+   supabase db reset   # runs supabase/migrations/*.sql, then supabase/seed/seed.sql
    ```
 
    Against a hosted Supabase project, either `supabase link` then
    `supabase db push`, or paste the contents of each file in
-   `supabase/migrations/` (`0001` to `0010`, in that order) into the SQL
+   `supabase/migrations/` (`0001` to `0011`, in that order) into the SQL
    Editor. If the project is already linked, the remote command is:
 
    ```bash
@@ -80,6 +68,9 @@ The complete presentation and test setup is documented in
    Migration `0010_sync_session_modes.sql` repairs open slots whose session
    mode does not match their availability while preserving the session-mode
    snapshot of already-booked appointments.
+   Migration `0011_removable_availability.sql` lets a tutor remove an availability
+   window once none of its appointments is still ahead (see `docs/CHANGES.md`).
+   **Existing databases must apply it** (`npx supabase@latest db push --remote`).
 
 4. **Run the app:**
 
@@ -231,6 +222,7 @@ npm run typecheck    # TypeScript
 npm run lint         # ESLint
 npm run build        # production build
 npm run test:db      # database tests (needs DATABASE_URL, see below)
+npm run test:api     # API/RLS tests as anon/student/tutor/admin (needs a test Supabase project, see testing.md)
 npm run test:e2e     # browser tests (Selenium, see below)
 ```
 

@@ -1,4 +1,5 @@
 import type { PostgrestError } from "@supabase/supabase-js";
+import { CONNECTION_MESSAGE, isConnectionFailure } from "@/lib/utils/connection";
 
 /**
  * Turns a database error into text that is safe to show.
@@ -14,5 +15,6 @@ export function friendlyDatabaseMessage(
 ): string {
   if (error.code === "P0001" && error.message) return error.message;
   if (error.code === "42501") return "You are not allowed to do that.";
+  if (isConnectionFailure(error)) return CONNECTION_MESSAGE;
   return fallback;
 }

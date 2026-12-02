@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
-import { getActiveSubjects, getRecentNotifications } from "@/lib/queries/shared";
+import { getActiveSubjectsOrThrow, getRecentNotifications } from "@/lib/queries/shared";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import type { ComponentProps, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -126,10 +126,14 @@ export default async function TutorDashboardPage() {
   const profile = await requireRole("tutor");
   const supabase = await createClient();
 
-  const application = await getTutorApplication(supabase, profile.id);
+  // Independent lookups: run together so the usual case (an approved tutor) needs one round trip, not two.
+  const [application, tutorProfile] = await Promise.all([
+    getTutorApplication(supabase, profile.id),
+    getTutorProfile(supabase, profile.id),
+  ]);
 
   if (!application) {
-    const subjects = await getActiveSubjects(supabase);
+    const subjects = await getActiveSubjectsOrThrow(supabase);
     return (
       <PageShell>
         <WelcomeHeading firstName={profile.first_name} />
@@ -139,7 +143,7 @@ export default async function TutorDashboardPage() {
   }
 
   if (application.status !== "approved") {
-    const subjects = await getActiveSubjects(supabase);
+    const subjects = await getActiveSubjectsOrThrow(supabase);
     return (
       <PageShell>
         <WelcomeHeading firstName={profile.first_name} />
@@ -147,8 +151,6 @@ export default async function TutorDashboardPage() {
       </PageShell>
     );
   }
-
-  const tutorProfile = await getTutorProfile(supabase, profile.id);
 
   if (!tutorProfile) {
     return (
@@ -162,7 +164,7 @@ export default async function TutorDashboardPage() {
 
   const [appointments, subjects, availability, notifications] = await Promise.all([
     getTutorAppointments(supabase, tutorProfile.id),
-    getActiveSubjects(supabase),
+    getActiveSubjectsOrThrow(supabase),
     getAvailability(supabase, tutorProfile.id),
     getRecentNotifications(supabase, profile.id),
   ]);

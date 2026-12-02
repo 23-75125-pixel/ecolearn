@@ -88,7 +88,9 @@ export function TutorDirectory({
         </label>
       </div>
 
-      {visibleItems.length === 0 ? (
+      {items.length === 0 ? (
+        <div className={cn(EMPTY_STATE, "mt-8")}>No tutors are available yet. Please check back soon.</div>
+      ) : visibleItems.length === 0 ? (
         <div className={cn(EMPTY_STATE, "mt-8")}>No tutors match those filters.</div>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -103,11 +105,11 @@ export function TutorDirectory({
                     size="md"
                   />
                   <div className="min-w-0 space-y-1">
-                    <p className={ITEM_TITLE}>{fullName}</p>
+                    <p className={cn(ITEM_TITLE, "break-words")}>{fullName}</p>
                     <Badge tone="success">Verified tutor</Badge>
                   </div>
                 </div>
-                {tutor.headline && <p className={cn(ITEM_TITLE, "mt-4")}>{tutor.headline}</p>}
+                {tutor.headline && <p className={cn(ITEM_TITLE, "mt-4 break-words")}>{tutor.headline}</p>}
                 {tutor.bio && <p className={cn(SUBTEXT, "mt-1 line-clamp-2 leading-6")}>{tutor.bio}</p>}
                 {subjectNames.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-1.5">

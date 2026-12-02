@@ -57,7 +57,7 @@ declare
   tutor_ok    constant uuid := '00000000-0000-0000-0000-000000000021';
   tutor_wait  constant uuid := '00000000-0000-0000-0000-000000000022';
   tutor_rev   constant uuid := '00000000-0000-0000-0000-000000000023';
-  v_tp uuid; v_av uuid; v_slot uuid; v_slot2 uuid; v_slot3 uuid; v_appt uuid; v_appt2 uuid;
+  v_tp uuid; v_av uuid; v_w1 uuid; v_w2 uuid; v_slot uuid; v_slot2 uuid; v_slot3 uuid; v_appt uuid; v_appt2 uuid;
   v_avail_online uuid; v_avail_person uuid; v_status text; v_count int; v_url text;
 begin
   select id into v_tp from tutor_profiles where profile_id = tutor_ok;
@@ -173,9 +173,53 @@ begin
   perform t.logout();
   perform t.check((select status from appointments where id = v_appt) = 'completed', 'the tutor can complete a session that has started');
   perform t.check((select count(*) from appointment_status_history where appointment_id = v_appt) = 3, 'every change is recorded in the history');
+
+  -- ---- removing a window: only a session still ahead protects it -----------------
+  -- Every appointment in this window is now finished (completed) or cancelled, so nothing blocks removal,
+  -- and the history is kept.
   perform t.login(tutor_ok);
-  perform t.fails(format('delete from availability where id = %L', v_avail_online), 'appointment history');
+  delete from availability where id = v_avail_online;
   perform t.logout();
+  perform t.check((select count(*) from availability where id = v_avail_online) = 0, 'a tutor can remove a window once its appointments are finished or cancelled');
+  perform t.check((select count(*) from appointments where id in (v_appt, v_appt2)) = 2, 'removing the window keeps the appointment history');
+  perform t.check((select availability_id from appointment_slots where id = v_slot) is null, 'a slot with history is kept, detached from the removed window');
+  perform t.check((select status from appointment_slots where id = v_slot2) = 'cancelled', 'a slot reopened by a cancellation can no longer be booked once its window is gone');
+
+  perform t.login(tutor_ok);
+  insert into availability (tutor_profile_id, day_date, start_time, end_time, slot_duration_minutes, session_mode, meeting_url)
+    values (v_tp, current_date + 70, '09:00', '10:00', 60, 'online', 'https://meet.example.com/room-2') returning id into v_w1;
+  insert into availability (tutor_profile_id, day_date, start_time, end_time, slot_duration_minutes, session_mode, meeting_url)
+    values (v_tp, current_date + 71, '09:00', '10:00', 60, 'online', 'https://meet.example.com/room-3') returning id into v_w2;
+  perform t.logout();
+
+  -- A cancelled booking leaves history, yet the window can be removed and the same time offered again.
+  select id into v_slot from appointment_slots where availability_id = v_w1;
+  perform t.login(student1);
+  v_appt := public.book_appointment_slot(v_slot, null);
+  perform t.logout();
+  perform t.login(tutor_ok);
+  perform t.fails(format('delete from availability where id = %L', v_w1), 'active appointments');
+  perform public.cancel_appointment(v_appt, 'Schedule conflict');
+  delete from availability where id = v_w1;
+  insert into availability (tutor_profile_id, day_date, start_time, end_time, slot_duration_minutes, session_mode, meeting_url)
+    values (v_tp, current_date + 70, '09:00', '10:00', 60, 'online', 'https://meet.example.com/room-2') returning id into v_w1;
+  perform t.logout();
+  perform t.check((select count(*) from appointment_slots where tutor_profile_id = v_tp and slot_date = current_date + 70 and start_time = '09:00') = 2,
+                  'the same time can be offered again; the old slot stays on record');
+  perform t.check((select status from appointments where id = v_appt) = 'cancelled', 'the cancelled appointment is still on record');
+
+  -- A request nobody confirmed, whose time has passed, is history and must not trap the window.
+  select id into v_slot from appointment_slots where availability_id = v_w2;
+  perform t.login(student1);
+  v_appt := public.book_appointment_slot(v_slot, null);
+  perform t.logout();
+  update appointment_slots set slot_date = current_date - 2 where id = v_slot;
+  perform t.login(tutor_ok);
+  delete from availability where id = v_w2;
+  perform t.logout();
+  perform t.check((select count(*) from availability where id = v_w2) = 0, 'a window whose only appointment is an unconfirmed request from the past can be removed');
+  perform t.check((select status from appointments where id = v_appt) = 'scheduled'
+                  and (select availability_id from appointment_slots where id = v_slot) is null, 'that old request stays on record');
 
   -- ---- application review ----------------------------------------------------
   perform t.login(admin_id);

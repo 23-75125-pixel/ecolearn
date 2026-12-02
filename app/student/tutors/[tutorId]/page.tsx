@@ -9,8 +9,9 @@ export default async function StudentTutorProfilePage({ params }: { params: Prom
   if (!uuidSchema.safeParse(tutorId).success) notFound();
 
   const supabase = await createClient();
-  const tutor = await getPublicTutor(supabase, tutorId);
+  // The two lookups do not depend on each other, so they run together.
+  const [tutor, slots] = await Promise.all([getPublicTutor(supabase, tutorId), getOpenSlots(supabase, tutorId)]);
   if (!tutor) notFound();
 
-  return <TutorProfileView tutor={tutor} slots={await getOpenSlots(supabase, tutorId)} canBook />;
+  return <TutorProfileView tutor={tutor} slots={slots} canBook />;
 }
