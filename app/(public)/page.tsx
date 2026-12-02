@@ -18,8 +18,8 @@ import { PersonaTabs } from "@/components/landing/persona-tabs";
 import { FaqSection } from "@/components/landing/faq-accordion";
 import { HeroScrollScene } from "@/components/landing/hero-scroll-scene";
 import { HomeScrollReveal } from "@/components/landing/home-scroll-reveal";
-import { buttonClasses } from "@/components/ui/button";
-import { BORDER, BORDER_COLOR, ICON, ICON_INLINE, ITEM_TITLE, SECTION, SUBTEXT, SURFACE } from "@/lib/ui/styles";
+import { buttonClasses } from "@/lib/ui/button-classes";
+import { BORDER, BORDER_COLOR, ICON, ICON_INLINE, ITEM_TITLE, LANDING_CARD, SECTION, SUBTEXT, SURFACE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveSubjects } from "@/lib/queries/shared";
@@ -27,18 +27,18 @@ import { getActiveSubjects } from "@/lib/queries/shared";
 const REAL_WORLD = [
   {
     icon: Sigma,
-    title: "The quiz is on Monday",
-    body: "Get one-on-one help with the exact topic you're stuck on, before it costs you a grade.",
+    title: "Prepare for an exam",
+    body: "Find focused one-on-one help for the topic, test, or deadline in front of you.",
   },
   {
     icon: GraduationCap,
-    title: "Entrance exams are coming",
-    body: "Prepare with a tutor who has been through it and can show you what to focus on.",
+    title: "Understand a difficult topic",
+    body: "Work through the confusing part step by step with a tutor who can meet you where you are.",
   },
   {
     icon: Code2,
-    title: "You want a skill for work",
-    body: "Learn programming by building real things, with someone who reviews your work.",
+    title: "Build a practical skill",
+    body: "Learn through real practice and feedback you can use beyond the next session.",
   },
 ];
 
@@ -94,20 +94,20 @@ const STEPS = [
   {
     number: "01",
     icon: ShieldCheck,
-    title: "Choose your guide",
-    body: "Browse tutors by subject and experience.",
+    title: "Find a verified tutor",
+    body: "Browse tutors by subject, profile, and experience.",
   },
   {
     number: "02",
     icon: CalendarClock,
-    title: "Find your rhythm",
-    body: "See real availability and book a session.",
+    title: "Choose an available time",
+    body: "See live slots and book the session that fits your schedule.",
   },
   {
     number: "03",
     icon: BookOpenCheck,
-    title: "Keep moving forward",
-    body: "Build confidence through consistent practice.",
+    title: "Learn and keep moving",
+    body: "Meet your tutor, get support, and track your sessions in one place.",
   },
 ];
 
@@ -119,27 +119,27 @@ export default async function HomePage() {
         <HeroScrollScene />
 
       {/* Session image marquee follows the hero exchange before subjects. */}
-      <div className="mt-14 rounded-2xl border border-brand-600/10 bg-brand-50/30 py-10 dark:border-brand-400/10 dark:bg-brand-500/5 sm:py-14">
+      <div data-reveal className="mt-14 rounded-2xl border border-brand-600/10 bg-brand-50/30 py-10 dark:border-brand-400/10 dark:bg-brand-500/5 sm:py-14">
         <SessionGallery />
       </div>
 
       {/* Subjects: one consistent illustration set, one tab per subject */}
       <SubjectExplorer subjects={subjects} />
 
-      {/* Real-world message */}
-      <section id="real-world" className={cn("border-y bg-brand-50/20", BORDER_COLOR, "dark:bg-brand-500/5")}>
+      {/* The reasons students actually come to EcoLearn */}
+      <section id="real-world" data-reveal className={cn("border-y bg-brand-50/20", BORDER_COLOR, "dark:bg-brand-500/5")}>
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <SectionHeading
-            title="Learning that works in real life."
-            body="Good tutoring is not about perfect slides. It is about the test you have on Monday, the exam you are preparing for, and the skills you want to use tomorrow."
+            title="Start with what you need help with."
+            body="EcoLearn is built around the learner's next step: find a verified tutor, book a time that works, and get support for the work that matters now."
           />
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div data-reveal-stagger className="mt-10 grid items-stretch gap-4 md:grid-cols-3">
             {REAL_WORLD.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className={cn("rounded-md p-6", BORDER)}>
+                <div key={item.title} className={cn(LANDING_CARD, BORDER)}>
                   <span className={cn("inline-flex h-9 w-9 items-center justify-center rounded-md", BORDER, SURFACE)}>
-                    <Icon aria-hidden="true" className={ICON} />
+                    <Icon aria-hidden="true" className={cn(ICON, "transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-400")} />
                   </span>
                   <h3 className={cn(ITEM_TITLE, "mt-5")}>{item.title}</h3>
                   <p className={cn(SUBTEXT, "mt-2 leading-6")}>{item.body}</p>
@@ -150,16 +150,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Feature grid */}
-      <section id="features" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-        <SectionHeading title="Everything a tutoring platform should be." />
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
+      {/* Product capabilities that make booking trustworthy */}
+      <section id="features" data-reveal className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+        <SectionHeading
+          title="Book support with confidence."
+          body="The platform handles the details so you can focus on learning."
+        />
+        <div data-reveal-stagger className="mt-12 grid items-stretch gap-4 md:grid-cols-3">
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <div key={feature.title} className={cn("rounded-md p-6", BORDER, feature.span)}>
+              <div key={feature.title} className={cn(LANDING_CARD, BORDER, feature.span)}>
                 <span className={cn("inline-flex h-9 w-9 items-center justify-center rounded-md", BORDER, SURFACE)}>
-                  <Icon aria-hidden="true" className={ICON} />
+                  <Icon aria-hidden="true" className={cn(ICON, "transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-400")} />
                 </span>
                 <h3 className="mt-5 text-sm font-medium">{feature.title}</h3>
                 <p className={cn(SUBTEXT, "mt-2 leading-6")}>{feature.body}</p>
@@ -169,25 +172,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Personas — tabbed section */}
-      <section className="bg-brand-50/20 py-6 sm:py-10 dark:bg-brand-500/5">
-        <SectionHeading title="One platform. Three very different days." />
+      {/* The platform serves students, parents, and tutors with different needs */}
+      <section data-reveal className="bg-brand-50/20 py-6 sm:py-10 dark:bg-brand-500/5">
+        <SectionHeading title="Built for every part of the learning journey." />
         <div className="mt-10">
           <PersonaTabs />
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className={cn("border-y bg-brand-50/20", BORDER_COLOR, "dark:bg-brand-500/5")}>
+      <section id="how-it-works" data-reveal className={cn("border-y bg-brand-50/20", BORDER_COLOR, "dark:bg-brand-500/5")}>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <SectionHeading title="Simple steps. Better support." />
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <SectionHeading
+            title="From question to booked session in three steps."
+            body="No browsing through generic content. Find a person, a time, and a plan that fit you."
+          />
+          <div data-reveal-stagger className="mt-10 grid items-stretch gap-4 md:grid-cols-3">
             {STEPS.map((step) => {
               const Icon = step.icon;
               return (
-                <div key={step.number} className={cn("rounded-md p-6", BORDER)}>
+                <div key={step.number} className={cn(LANDING_CARD, BORDER)}>
                   <div className="flex items-center justify-between">
-                    <Icon aria-hidden="true" className={ICON} />
+                    <Icon aria-hidden="true" className={cn(ICON, "transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-400")} />
                     <span className={SUBTEXT}>{step.number}</span>
                   </div>
                   <h3 className="mt-6 text-sm font-medium">{step.title}</h3>
@@ -200,17 +206,17 @@ export default async function HomePage() {
       </section>
 
       {/* FAQ */}
-      <FaqSection />
+      <div data-reveal><FaqSection /></div>
 
       {/* Final CTA */}
-      <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <section data-reveal className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <div className={cn("rounded-2xl border-brand-600/15 bg-brand-50/50 px-6 py-16 text-center dark:border-brand-400/20 dark:bg-brand-500/10 sm:px-12", BORDER)}>
           <div className="mx-auto max-w-xl">
-            <h2 className={cn(SECTION, "text-balance")}>Ready to learn with more confidence?</h2>
-            <p className={cn(SUBTEXT, "mt-3 leading-6")}>Create a free account and book your first session in minutes.</p>
+            <h2 className={cn(SECTION, "text-balance")}>Ready to find your tutor?</h2>
+            <p className={cn(SUBTEXT, "mt-3 leading-6")}>Browse verified tutors, compare availability, and book your first session in minutes.</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/register" className={buttonClasses({ size: "lg" })}>
-                Start learning
+              <Link href="/tutors" className={buttonClasses({ size: "lg" })}>
+                Browse verified tutors
                 <ArrowRight className={ICON_INLINE} />
               </Link>
             </div>

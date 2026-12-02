@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { CircleAlert, CircleCheck, LoaderCircle, X } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { BORDER, ICON, ICON_INLINE, SECTION, SUBTEXT } from "@/lib/ui/styles";
 

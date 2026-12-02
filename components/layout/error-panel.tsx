@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { CircleAlert, RotateCw } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { BORDER, ICON, ICON_INLINE, SUBTEXT, TITLE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 

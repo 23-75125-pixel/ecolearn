@@ -1,5 +1,5 @@
 import { ExternalLink, MapPin, Video } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { BORDER, ICON, ITEM_TITLE, SUBTEXT, SURFACE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 import type { AppointmentView } from "@/lib/appointments/view";

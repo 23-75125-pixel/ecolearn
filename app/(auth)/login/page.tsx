@@ -15,7 +15,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { ActionDialog } from "@/components/ui/action-dialog";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { isLoginNoticeCode, LOGIN_NOTICES } from "@/lib/constants/notices";
-import { ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
+import { AUTH_CARD, ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
 const initialState: FormState = null;
@@ -74,7 +74,7 @@ function LoginNotice() {
 
 export default function LoginPage() {
   return (
-    <Card>
+    <Card className={AUTH_CARD}>
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>Welcome back to ECoLearn.</CardDescription>

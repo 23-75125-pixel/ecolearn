@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { saveTutorSubjects, type TutorFormState } from "@/app/tutor/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { CardDescription } from "@/components/ui/card";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, SURFACE } from "@/lib/ui/styles";

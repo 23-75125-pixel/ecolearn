@@ -55,9 +55,9 @@ export function SessionGallery() {
     <section aria-labelledby="sessions-heading" className="overflow-hidden pb-6 sm:pb-8">
       <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
         <h2 id="sessions-heading" className={SECTION}>
-          What a good session looks like.
+          See the kind of support you can book.
         </h2>
-        <p className={cn(SUBTEXT, "mt-3 leading-6")}>Focused, patient and built around the learner in front of the tutor.</p>
+        <p className={cn(SUBTEXT, "mt-3 leading-6")}>Focused, patient sessions built around the learner, subject, and goal in front of you.</p>
       </div>
       <div className="marquee mt-10" tabIndex={0} aria-label="Session examples carousel">
         <div

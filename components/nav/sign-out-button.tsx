@@ -1,7 +1,7 @@
 "use client";
 
 import { signOut } from "@/app/(auth)/actions";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
 import { ICON } from "@/lib/ui/styles";
 import { LogOut } from "lucide-react";

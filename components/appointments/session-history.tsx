@@ -5,7 +5,7 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { AppointmentList } from "@/components/appointments/appointment-list";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import type { AppointmentActor } from "@/lib/appointments/rules";
 import type { AppointmentHandlers } from "@/lib/appointments/types";
 import type { AppointmentView } from "@/lib/appointments/view";

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
-import { BORDER, INTERACTIVE, SECTION, SUBTEXT, SURFACE } from "@/lib/ui/styles";
+import { BORDER, INTERACTIVE, LANDING_CARD, SECTION, SUBTEXT, SURFACE } from "@/lib/ui/styles";
 
 const PERSONAS = [
   {
@@ -66,7 +66,7 @@ export function PersonaTabs() {
         role="tabpanel"
         id={`persona-panel-${active.id}`}
         aria-labelledby={`persona-tab-${active.id}`}
-        className={cn("animate-fade-up mt-10 rounded-md p-8 sm:p-12", BORDER)}
+        className={cn("animate-fade-up mt-10", LANDING_CARD, BORDER, "p-8 sm:p-12")}
       >
         <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>

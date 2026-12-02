@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Label, FieldError } from "@/components/ui/label";
 import { ActionDialog } from "@/components/ui/action-dialog";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { parseApplicationForm, type ApplicationErrors } from "@/lib/validations/application";
 import { BORDER, BORDER_COLOR, ITEM_TITLE, SUBTEXT, SURFACE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";

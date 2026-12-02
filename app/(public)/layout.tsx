@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Navbar } from "@/components/nav/navbar";
 import { SiteFooter } from "@/components/landing/site-footer";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { GUEST_NAV } from "@/lib/constants/navigation";
 
 /** The guest-facing site: landing page, About and the public tutor directory, with the marketing footer. */

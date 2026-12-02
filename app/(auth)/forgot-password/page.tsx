@@ -10,7 +10,7 @@ import { Label, FieldError } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ActionDialog } from "@/components/ui/action-dialog";
-import { ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
+import { AUTH_CARD, ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
 
@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
 
   if (state?.message) {
     return (
-      <Card>
+      <Card className={AUTH_CARD}>
         <CardHeader>
           <CardTitle>Check your email</CardTitle>
         </CardHeader>
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <Card>
+    <Card className={AUTH_CARD}>
       <CardHeader>
         <CardTitle>Forgot your password?</CardTitle>
         <CardDescription>Enter your email and we&apos;ll send you a link to reset it.</CardDescription>
