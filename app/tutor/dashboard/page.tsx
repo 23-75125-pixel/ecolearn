@@ -19,6 +19,7 @@ import { SubjectSelector } from "@/components/tutor/subject-selector";
 import { EMPTY_STATE, ITEM_TITLE, SUBTEXT, SURFACE, TITLE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 import { AppointmentList } from "@/components/appointments/appointment-list";
+import { SessionHistory } from "@/components/appointments/session-history";
 import {
   cancelAppointmentAsTutor,
   completeAppointment,
@@ -110,13 +111,7 @@ function AppointmentsCard({ appointments }: { appointments: AppointmentView[] | 
         )}
       </Card>
       {history.length > 0 && (
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle>Session history</CardTitle>
-            <CardDescription>Completed, cancelled and missed sessions.</CardDescription>
-          </CardHeader>
-          <AppointmentList appointments={history} actor="tutor" handlers={handlers} />
-        </Card>
+        <SessionHistory appointments={history} handlers={handlers} actor="tutor" />
       )}
     </>
   );

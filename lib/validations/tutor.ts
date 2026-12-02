@@ -17,7 +17,10 @@ export const availabilitySchema = z
     endTime: z.string().regex(/^\d{2}:\d{2}$/, "Choose an end time."),
     duration: z.coerce
       .number()
-      .refine((value) => (SLOT_LENGTH_OPTIONS as readonly number[]).includes(value), "Choose a session length."),
+      .int("Choose a whole-minute session length.")
+      .min(15, "Session length must be at least 15 minutes.")
+      .max(480, "Session length must be 8 hours or less.")
+      .refine((value) => value % 15 === 0, "Session length must use 15-minute increments."),
     sessionMode: z.enum(["online", "in_person"], { error: "Choose how the session will be held." }),
     meetingUrl: z.preprocess(
       emptyToUndefined,
