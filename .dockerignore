@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.gitignore
+.env*
+!.env.example
+!.env.e2e.example
+.venv
+__pycache__
+coverage
+supabase/.temp
+*.log
+README.md
+docs
+selenium_tests
+api-tests
+tests

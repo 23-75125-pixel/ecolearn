@@ -6,7 +6,7 @@ import { requireRoleClient } from "@/lib/auth/session";
 import type { AppointmentActionState } from "@/lib/appointments/types";
 import { friendlyDatabaseMessage } from "@/lib/utils/db-errors";
 import { parseUuid } from "@/lib/validations/common";
-import { noteSchema } from "@/lib/validations/tutor";
+import { cancellationReasonSchema, noteSchema } from "@/lib/validations/tutor";
 
 export type BookingState = { error?: string; success?: string } | null;
 
@@ -45,7 +45,7 @@ export async function cancelAppointment(
   const appointmentId = parseUuid(formData, "appointmentId");
   if (!appointmentId) return { error: "This session could not be found." };
 
-  const reason = noteSchema.safeParse(formData.get("reason"));
+  const reason = cancellationReasonSchema.safeParse(formData.get("reason"));
   if (!reason.success) return { error: "The reason must be 500 characters or fewer." };
 
   const { error } = await supabase.rpc("cancel_appointment", {

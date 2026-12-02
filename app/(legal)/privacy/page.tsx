@@ -22,6 +22,15 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
+    heading: "Data created by using the platform",
+    bullets: [
+      "Tutor availability: dates, times, teaching mode, and—when applicable—an online meeting link or an in-person location. Availability details are restricted to tutors and administrators until a student books a session.",
+      "Bookable slots: the subject, date, time, and whether a slot is online or in person. Public visitors and students can see open slot information, but not private meeting links before confirmation.",
+      "Session lifecycle: booking, tutor confirmation, completion, no-show, cancellation, and the related reason or note. Joining details are copied to the appointment so a later availability change does not break an existing booking.",
+      "Subject catalog activity: the active, hidden, or removed state of subjects and the subject selections associated with tutor applications and profiles.",
+    ],
+  },
+  {
     heading: "Why we use it",
     bullets: [
       "To create and secure your account and let you sign in.",
@@ -43,6 +52,12 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
+    heading: "Role-based access and database protections",
+    paragraphs: [
+      "Access is limited by account role and enforced at the database level. Students can manage only their own bookings and notifications. Tutors can manage only their own applications, profile, subjects, availability, and sessions. Administrators can review tutor applications, private credentials, account details needed for administration, subject catalog changes, and security records. Public pages expose only active approved tutor information and open slot details intended for discovery.",
+    ],
+  },
+  {
     heading: "Service providers",
     paragraphs: [
       "We use Supabase to host our database, handle sign-in, store files and send account emails, and Google to offer Google sign-in. Your data is processed on their systems only to provide these services to us.",
@@ -57,7 +72,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "How long we keep it",
     paragraphs: [
-      "We keep your data while your account is active and for as long as needed for the purposes above, including tutor-verification records and security logs. When you ask us to delete your account, we delete or anonymize your data unless the law requires us to keep it.",
+      "We keep your data while your account is active and for as long as needed for the purposes above, including tutor-verification records, appointment history, notification records, and security logs. Cancelled and completed session history may remain so users and administrators can review what happened. When you ask us to delete your account, we delete or anonymize data where possible unless the law, platform security, dispute handling, or an existing record requires us to keep it.",
     ],
   },
   {

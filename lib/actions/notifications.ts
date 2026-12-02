@@ -10,9 +10,10 @@ import { ROLE_HOME } from "@/lib/constants/roles";
 export type NotificationActionState = { error?: string; success?: string } | null;
 
 export async function markNotificationRead(
-  _previous: NotificationActionState,
+  previous: NotificationActionState,
   formData: FormData,
 ): Promise<NotificationActionState> {
+  void previous;
   const profile = await getCurrentProfile();
   const notificationId = parseUuid(formData, "notificationId");
   if (!profile || !notificationId) return { error: "This notification could not be found." };
@@ -30,10 +31,7 @@ export async function markNotificationRead(
 }
 
 /** Marks every notification owned by the signed-in user as read. */
-export async function markAllNotificationsRead(
-  _previous: NotificationActionState,
-  _formData: FormData,
-): Promise<NotificationActionState> {
+export async function markAllNotificationsRead(): Promise<NotificationActionState> {
   const profile = await getCurrentProfile();
   if (!profile) return { error: "You must be signed in to update notifications." };
 
@@ -50,10 +48,7 @@ export async function markAllNotificationsRead(
 }
 
 /** Removes every notification owned by the signed-in user. */
-export async function clearAllNotifications(
-  _previous: NotificationActionState,
-  _formData: FormData,
-): Promise<NotificationActionState> {
+export async function clearAllNotifications(): Promise<NotificationActionState> {
   const profile = await getCurrentProfile();
   if (!profile) return { error: "You must be signed in to clear notifications." };
 

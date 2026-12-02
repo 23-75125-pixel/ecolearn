@@ -1,0 +1,60 @@
+# ECoLearn deployment and scalability
+
+The web tier is stateless: authentication cookies are managed by Supabase SSR,
+database state lives in Supabase/Postgres, and uploaded credentials live in
+Supabase Storage. This allows multiple Next.js replicas behind a load balancer.
+
+## Local Docker load-balanced setup
+
+1. Copy `.env.example` to `.env.local` and provide the Supabase URL and anon key.
+2. Set `NEXT_PUBLIC_SITE_URL=http://localhost:8080`.
+3. Start two app replicas and Nginx:
+
+   ```bash
+   docker compose --env-file .env.local up --build
+   ```
+
+4. Open `http://localhost:8080`.
+
+Nginx distributes requests between `app1` and `app2`. It applies a general
+limit of 10 requests/second per client IP and a stricter 3 requests/minute
+limit to authentication endpoints. Requests above the limit receive HTTP 429.
+
+## Kubernetes deployment
+
+The manifests under `deploy/kubernetes/` provide three initial replicas, a
+ClusterIP Service, Nginx Ingress rate limiting, rolling updates, health probes,
+resource requests/limits, an HPA (3–12 replicas), and a PodDisruptionBudget.
+
+Before applying them:
+
+```bash
+kubectl create namespace ecolearn
+kubectl -n ecolearn create secret generic ecolearn-secrets \
+  --from-literal=NEXT_PUBLIC_SUPABASE_URL='https://YOUR_PROJECT.supabase.co' \
+  --from-literal=NEXT_PUBLIC_SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY'
+```
+
+Replace the image in `deploy/kubernetes/deployment.yaml`, set the real domain
+and TLS secret in `ingress.yaml`, then apply:
+
+```bash
+kubectl apply -k deploy/kubernetes/
+kubectl -n ecolearn rollout status deployment/ecolearn-web
+```
+
+The cluster needs an Nginx Ingress Controller and Metrics Server for the
+Ingress and HPA resources. The Ingress enforces 10 requests/second per client
+IP with a burst of five and caps concurrent connections at 40. Use a managed
+external load balancer in front of the Ingress Controller for multi-node
+availability.
+
+## Operational notes
+
+- Do not commit real values from `secret.example.yaml` or any `.env.local`.
+- Rate limiting at the edge protects all replicas consistently within one Nginx
+  instance/controller. For a multi-region deployment, use a managed global
+  rate-limiting/WAF service or a shared Redis-backed limiter.
+- The `/api/health` endpoint checks only process health and deliberately does
+  not call Supabase, so orchestration does not restart healthy app pods during a
+  temporary database outage.

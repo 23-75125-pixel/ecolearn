@@ -7,7 +7,7 @@ import {
   resetPasswordSchema,
 } from "@/lib/validations/auth";
 import { hasValidFileSignature, parseApplicationForm } from "@/lib/validations/application";
-import { availabilitySchema, noteSchema, profileSchema, reviewReasonSchema } from "@/lib/validations/tutor";
+import { availabilitySchema, cancellationReasonSchema, noteSchema, profileSchema, reviewReasonSchema } from "@/lib/validations/tutor";
 
 const validRegistration = {
   role: "student",
@@ -237,6 +237,13 @@ describe("noteSchema (booking notes and cancellation reasons)", () => {
   it("rejects a note over 1000 characters", () => {
     expect(noteSchema.safeParse("x".repeat(1001)).success).toBe(false);
     expect(noteSchema.safeParse("x".repeat(1000)).success).toBe(true);
+  });
+});
+
+describe("cancellationReasonSchema", () => {
+  it("matches the database's 500-character cancellation limit", () => {
+    expect(cancellationReasonSchema.safeParse("x".repeat(500)).success).toBe(true);
+    expect(cancellationReasonSchema.safeParse("x".repeat(501)).success).toBe(false);
   });
 });
 

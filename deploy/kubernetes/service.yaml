@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ecolearn-web
+  namespace: ecolearn
+  labels:
+    app.kubernetes.io/name: ecolearn-web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: ecolearn-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
