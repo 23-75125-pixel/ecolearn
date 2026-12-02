@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { AppointmentList } from "@/components/appointments/appointment-list";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
@@ -21,20 +21,27 @@ export function SessionHistory({
   actor: AppointmentActor;
 }) {
   const storageKey = `ecolearn:${actor}-session-history-hidden`;
-  const [cleared, setCleared] = useState(false);
-
-  useEffect(() => {
-    setCleared(window.localStorage.getItem(storageKey) === "1");
-  }, [storageKey]);
+  const cleared = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("storage", onStoreChange);
+      window.addEventListener("ecolearn-session-history", onStoreChange);
+      return () => {
+        window.removeEventListener("storage", onStoreChange);
+        window.removeEventListener("ecolearn-session-history", onStoreChange);
+      };
+    },
+    () => window.localStorage.getItem(storageKey) === "1",
+    () => false,
+  );
 
   function clearHistory() {
     window.localStorage.setItem(storageKey, "1");
-    setCleared(true);
+    window.dispatchEvent(new Event("ecolearn-session-history"));
   }
 
   function restoreHistory() {
     window.localStorage.removeItem(storageKey);
-    setCleared(false);
+    window.dispatchEvent(new Event("ecolearn-session-history"));
   }
 
   if (cleared) {

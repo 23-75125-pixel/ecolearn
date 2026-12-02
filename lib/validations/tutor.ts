@@ -65,3 +65,8 @@ export const profileSchema = z.object({
 export const reviewReasonSchema = z.string().trim().max(1000, "Keep the reason under 1000 characters.");
 /** Free text typed by a user (booking notes, cancellation reasons): optional, at most 1000 characters. */
 export const noteSchema = z.preprocess(emptyToUndefined, z.string().trim().max(1000).optional());
+/** Cancellation reasons are limited to the database's 500-character constraint. */
+export const cancellationReasonSchema = z.preprocess(
+  emptyToUndefined,
+  z.string().trim().max(500, "The reason must be 500 characters or fewer.").optional(),
+);

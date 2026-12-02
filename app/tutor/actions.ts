@@ -15,7 +15,7 @@ import {
   parseApplicationForm,
   type ApplicationInput,
 } from "@/lib/validations/application";
-import { availabilitySchema, noteSchema, profileSchema } from "@/lib/validations/tutor";
+import { availabilitySchema, cancellationReasonSchema, profileSchema } from "@/lib/validations/tutor";
 
 export type TutorFormState = {
   error?: string;
@@ -426,7 +426,7 @@ export async function cancelAppointmentAsTutor(
   const appointmentId = parseUuid(formData, "appointmentId");
   if (!appointmentId) return { error: "This session could not be found." };
 
-  const reason = noteSchema.safeParse(formData.get("reason"));
+  const reason = cancellationReasonSchema.safeParse(formData.get("reason"));
   if (!reason.success) return { error: "The reason must be 500 characters or fewer." };
 
   return finishAppointmentAction(
