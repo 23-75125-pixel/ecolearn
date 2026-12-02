@@ -3,13 +3,19 @@
 FROM node:22-bookworm-slim AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --include=optional --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --include=optional --no-audit --no-fund \
+      --fetch-retries=6 \
+      --fetch-retry-factor=2 \
+      --fetch-retry-mintimeout=5000 \
+      --fetch-retry-maxtimeout=120000 \
+      --fetch-timeout=600000
 
 FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-ARG NEXT_PUBLIC_SUPABASE_URL
-ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG NEXT_PUBLIC_SUPABASE_URL=https://build.invalid
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY=build-placeholder
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
 COPY --from=dependencies /app/node_modules ./node_modules
