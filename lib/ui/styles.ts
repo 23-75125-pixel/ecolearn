@@ -1,5 +1,5 @@
 /**
- * Single source of truth for the design system (monochrome zinc + one green brand accent).
+ * Single source of truth for the design system (soft green surfaces + one green brand accent).
  *
  * Every interactive element in the app composes these constants so the
  * transition, hover, and focus rules can never drift between components.
@@ -9,16 +9,16 @@
 
 /* ---- Interaction: identical on every clickable element ---- */
 const TRANSITION = "transition-all duration-200 ease-in-out";
-const HOVER = "hover:scale-[1.01] hover:opacity-90";
+const HOVER = "hover:scale-[1.01] hover:opacity-95";
 const FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-50 dark:focus-visible:ring-brand-400/50 dark:focus-visible:ring-offset-zinc-950";
 export const INTERACTIVE = `${TRANSITION} ${HOVER} ${FOCUS}`;
 
-/* ---- Borders & surfaces (clear and consistent: one color, 1px, rounded-md everywhere) ---- */
-export const BORDER_COLOR = "border-zinc-300 dark:border-zinc-700";
+/* ---- Borders & surfaces (clear and consistent with a soft green tint) ---- */
+export const BORDER_COLOR = "border-brand-600/20 dark:border-brand-400/20";
 export const BORDER = `border ${BORDER_COLOR}`;
-export const SURFACE = "bg-zinc-100/50 dark:bg-zinc-900/50";
-export const DIVIDE = "divide-y divide-zinc-300 dark:divide-zinc-700";
+export const SURFACE = "bg-brand-50/70 dark:bg-brand-500/10";
+export const DIVIDE = "divide-y divide-brand-600/15 dark:divide-brand-400/15";
 
 /* ---- Typography ---- */
 export const TITLE = "text-3xl font-semibold tracking-tighter";
@@ -36,11 +36,11 @@ export const ICON_BADGE = "w-3 h-3 shrink-0 stroke-[1.75]";
 
 /* ---- Accent: brand green (primary CTAs + active states only) ---- */
 const ACCENT_TEXT = "text-brand-600 dark:text-brand-400";
-export const ACTIVE = `bg-zinc-100/50 dark:bg-zinc-900/50 ${ACCENT_TEXT}`;
+export const ACTIVE = `bg-brand-50 dark:bg-brand-500/15 ${ACCENT_TEXT}`;
 
 /* ---- Form fields ---- */
-const FIELD_BASE = `w-full rounded-md border bg-transparent hover:border-zinc-400 dark:hover:border-zinc-500 px-3 text-sm placeholder:text-zinc-500 dark:placeholder:text-zinc-400 ${TRANSITION} ${FOCUS} disabled:cursor-not-allowed disabled:opacity-50`;
-const FIELD_INVALID = "border-zinc-900 dark:border-zinc-50";
+const FIELD_BASE = `w-full rounded-md border bg-white/70 hover:border-brand-500 dark:bg-zinc-950/40 dark:hover:border-brand-400 px-3 text-sm placeholder:text-zinc-500 dark:placeholder:text-zinc-400 ${TRANSITION} ${FOCUS} disabled:cursor-not-allowed disabled:opacity-50`;
+const FIELD_INVALID = "border-red-600 dark:border-red-400";
 
 export function fieldClasses(invalid?: boolean) {
   return `${FIELD_BASE} ${invalid ? FIELD_INVALID : BORDER_COLOR}`;

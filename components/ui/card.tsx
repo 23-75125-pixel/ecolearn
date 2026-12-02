@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 import { BORDER, SECTION, SUBTEXT } from "@/lib/ui/styles";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-md p-6", BORDER, className)} {...props} />;
+  return <div className={cn("rounded-xl bg-white/50 p-6 shadow-sm shadow-brand-900/5 dark:bg-zinc-900/30", BORDER, className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
