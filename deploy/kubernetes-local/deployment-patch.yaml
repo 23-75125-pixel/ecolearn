@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecolearn-web
+  namespace: ecolearn
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: web
+          image: ecolearn-web:local
+          imagePullPolicy: Never

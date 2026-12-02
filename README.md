@@ -18,7 +18,7 @@ The complete presentation and test setup is documented in
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22+
 - A [Supabase](https://supabase.com) project (free tier is fine), **or**
   the [Supabase CLI](https://supabase.com/docs/guides/cli) for local dev
   via Docker

@@ -7,6 +7,7 @@
     "prebuild": "node scripts/check-env.mjs",
     "build": "next build",
     "start": "next start",
+    "k8s:local": "bash scripts/setup-local-k8s.sh",
     "lint": "eslint",
     "test:e2e": "node scripts/run-e2e-tests.mjs",
     "db:types": "supabase gen types typescript --linked --schema public > types/database.types.ts",

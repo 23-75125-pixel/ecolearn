@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ecolearn-web
+  namespace: ecolearn
+spec:
+  ingressClassName: traefik
+  tls: null
+  rules:
+    - host: ecolearn.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ecolearn-web
+                port:
+                  name: http
