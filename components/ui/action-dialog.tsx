@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils/cn";
 import { BORDER, ICON, ICON_INLINE, SECTION, SUBTEXT } from "@/lib/ui/styles";
 
 const OVERLAY =
-  "fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-zinc-950/40 p-4 backdrop-blur-sm";
+  "fixed inset-0 z-[60] flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-zinc-950/40 p-4 backdrop-blur-sm sm:p-6";
 // Capped to the screen height so the buttons stay reachable on a small phone, in landscape or at high zoom.
-const PANEL = cn("max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-xl bg-white p-6 shadow-2xl shadow-brand-900/15 dark:bg-zinc-950", BORDER);
+const PANEL = cn("mx-auto max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl shadow-brand-900/15 sm:max-w-sm dark:bg-zinc-950", BORDER);
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
