@@ -8,7 +8,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { ICON_INLINE, SUBTEXT, TITLE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
-const heroImage = "/landing/tutor.avif";
+const heroImage = "/landing/tutor.png";
 
 const HEADLINE_WORDS = ["Learn", "anything", "you", "set", "your", "mind", "to."];
 

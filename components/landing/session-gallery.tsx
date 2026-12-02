@@ -5,43 +5,43 @@ import { cn } from "@/lib/utils/cn";
 
 const MOMENTS = [
   {
-    src: "/carousel/filipino-classroom-1.png",
+    src: "/carousel/carousel1.png",
     alt: "A Filipino classroom learning session",
     caption: "Learning together",
     note: "A supportive classroom built around every learner.",
   },
   {
-    src: "/carousel/filipino-classroom-2.png",
+    src: "/carousel/carousel2.png",
     alt: "A tutor explaining a lesson to students",
     caption: "Explaining it step by step",
     note: "Hard topics broken into small, clear steps.",
   },
   {
-    src: "/carousel/filipino-classroom-3.png",
+    src: "/carousel/carousel3.png",
     alt: "Students participating in a classroom discussion",
     caption: "Making ideas easy to see",
     note: "Examples and visuals that make it click.",
   },
   {
-    src: "/carousel/filipino-classroom-4.png",
+    src: "/carousel/carousel4.png",
     alt: "Students working together during a learning activity",
     caption: "Practising with confidence",
     note: "Guided practice that turns questions into progress.",
   },
   {
-    src: "/carousel/filipino-classroom-5.png",
+    src: "/carousel/carousel5.png",
     alt: "A teacher supporting students during classwork",
     caption: "Support when it matters",
     note: "Patient guidance for the work in front of you.",
   },
   {
-    src: "/carousel/filipino-classroom-6.png",
+    src: "/carousel/carousel6.png",
     alt: "Students learning together in a Filipino classroom",
     caption: "Growing as a group",
     note: "Learn with peers who are moving forward too.",
   },
   {
-    src: "/carousel/filipino-classroom-7.png",
+    src: "/carousel/carousel7.png",
     alt: "A teacher leading an engaging classroom lesson",
     caption: "Keeping learning engaging",
     note: "Clear lessons that keep curiosity moving.",

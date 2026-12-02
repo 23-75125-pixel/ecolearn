@@ -3,7 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { BORDER, ICON } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
-const heroImage = "/landing/tutor.avif";
+const heroImage = "/landing/tutor.png";
 
 /**
  * Hero visual: one sharp photo and a verification badge.
