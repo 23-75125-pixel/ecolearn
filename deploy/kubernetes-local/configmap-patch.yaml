@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecolearn-web-config
+  namespace: ecolearn
+data:
+  NEXT_PUBLIC_SITE_URL: http://ecolearn.localhost:8080

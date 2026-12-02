@@ -11,7 +11,8 @@ Supabase Storage. This allows multiple Next.js replicas behind a load balancer.
 3. Start two app replicas and Nginx:
 
    ```bash
-   docker compose --env-file .env.local up --build
+   docker compose --env-file .env.local build --no-cache --pull
+   docker compose --env-file .env.local up
    ```
 
 4. Open `http://localhost:8080`.
@@ -19,6 +20,10 @@ Supabase Storage. This allows multiple Next.js replicas behind a load balancer.
 Nginx distributes requests between `app1` and `app2`. It applies a general
 limit of 10 requests/second per client IP and a stricter 3 requests/minute
 limit to authentication endpoints. Requests above the limit receive HTTP 429.
+
+The image uses Node 22 Debian slim and explicitly installs optional native npm
+packages. This avoids Alpine/musl build failures such as a missing
+`lightningcss.linux-x64-musl.node` module.
 
 ## Kubernetes deployment
 
@@ -48,6 +53,22 @@ Ingress and HPA resources. The Ingress enforces 10 requests/second per client
 IP with a burst of five and caps concurrent connections at 40. Use a managed
 external load balancer in front of the Ingress Controller for multi-node
 availability.
+
+### One-command local Kubernetes cluster
+
+When `kubectl`, Kind, or Minikube are not installed, Docker Desktop or a
+running Docker Engine is enough:
+
+```bash
+npm run k8s:local
+```
+
+The script downloads pinned `kubectl` and k3d binaries into the ignored
+`.tools/` directory, creates the `ecolearn-local` context, builds/imports the
+image, installs Metrics Server, creates the local secret from `.env.local`,
+and applies the local Kustomize overlay. It exposes the app at
+`http://ecolearn.localhost:8080` and uses k3d's bundled Traefik only for local
+routing; production continues to use the Nginx Ingress manifest above.
 
 ## Operational notes
 
