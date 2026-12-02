@@ -52,7 +52,7 @@ export function SessionGallery() {
   const cards = [...MOMENTS, ...MOMENTS];
 
   return (
-    <section aria-labelledby="sessions-heading" className="overflow-hidden pb-20 sm:pb-24">
+    <section aria-labelledby="sessions-heading" className="overflow-hidden pb-6 sm:pb-8">
       <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
         <h2 id="sessions-heading" className={SECTION}>
           What a good session looks like.
