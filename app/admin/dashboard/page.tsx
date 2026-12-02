@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { METRIC_LABELS } from "@/lib/constants/admin-metrics";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_TONE } from "@/lib/constants/status";

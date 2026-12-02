@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpenCheck, ShieldCheck, Sparkles } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { ICON_INLINE, SUBTEXT, TITLE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
@@ -14,19 +14,19 @@ export function HeroScrollScene() {
         <div className="max-w-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-brand-600/20 bg-white/70 px-3 py-1.5 text-xs font-semibold text-brand-600 dark:border-brand-400/30 dark:bg-zinc-950/50 dark:text-brand-400">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-            Learning that moves with you
+            One-on-one learning, made simple
           </div>
           <h1 id="hero-heading" className={cn(TITLE, "mt-6 max-w-lg text-balance text-4xl leading-tight text-zinc-950 sm:text-5xl lg:text-6xl dark:text-zinc-50")}>
-            Learn anything you set your mind to.
+            Find the right tutor. Learn with confidence.
           </h1>
-          <p className={cn(SUBTEXT, "mt-5 max-w-lg text-base leading-7")}>Real help for homework, exams, and skills you will use long after school — with a verified tutor who fits your goals.</p>
+          <p className={cn(SUBTEXT, "mt-5 max-w-lg text-base leading-7")}>EcoLearn connects you with an administrator-verified tutor for the subject, schedule, and goal you have right now.</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/tutors" className={buttonClasses({ size: "lg" })}>
-              Find your tutor
+              Browse verified tutors
               <ArrowRight aria-hidden="true" className={ICON_INLINE} />
             </Link>
             <Link href="#how-it-works" className={buttonClasses({ variant: "outline", size: "lg" })}>
-              See how it works
+              How EcoLearn works
             </Link>
           </div>
           <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs text-zinc-500 dark:text-zinc-400">
@@ -36,7 +36,7 @@ export function HeroScrollScene() {
             </span>
             <span className="inline-flex items-center gap-2">
               <BookOpenCheck aria-hidden="true" className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-              Book in minutes
+              Book a real available slot
             </span>
           </div>
         </div>
@@ -57,7 +57,7 @@ export function HeroScrollScene() {
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 text-white">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/70">Your next step</p>
-                  <p className="mt-1 text-lg font-medium">Starts with one good question.</p>
+                  <p className="mt-1 text-lg font-medium">Starts with the right tutor.</p>
                 </div>
                 <span className="hidden items-center gap-2 rounded-full border border-white/20 bg-black/25 px-3 py-2 text-xs backdrop-blur sm:inline-flex">
                   <ShieldCheck aria-hidden="true" className="h-4 w-4" />
@@ -68,7 +68,7 @@ export function HeroScrollScene() {
           </div>
           <div className="absolute -bottom-5 left-5 rounded-xl border border-brand-600/15 bg-white/95 px-4 py-3 shadow-lg shadow-brand-900/10 dark:border-brand-400/20 dark:bg-zinc-900/95">
             <p className="text-xs text-zinc-500 dark:text-zinc-400">Built around your goals</p>
-            <p className="mt-1 text-sm font-semibold text-brand-600 dark:text-brand-400">One session at a time</p>
+            <p className="mt-1 text-sm font-semibold text-brand-600 dark:text-brand-400">Progress, one session at a time</p>
           </div>
         </div>
       </div>

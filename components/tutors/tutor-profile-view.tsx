@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MapPin, Video } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { ProfileAvatar } from "@/components/ui/profile-avatar";
 import { BookingForm } from "@/components/student/booking-form";
 import { BORDER, DIVIDE, ICON, ITEM_TITLE, SECTION, SUBTEXT, TITLE } from "@/lib/ui/styles";

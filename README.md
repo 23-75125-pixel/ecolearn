@@ -56,7 +56,7 @@ The complete presentation and test setup is documented in
 
    Against a hosted Supabase project, either `supabase link` then
    `supabase db push`, or paste the contents of each file in
-   `supabase/migrations/` (`0001` to `0011`, in that order) into the SQL
+   `supabase/migrations/` (`0001` to `0012`, in that order) into the SQL
    Editor. If the project is already linked, the remote command is:
 
    ```bash
@@ -71,6 +71,9 @@ The complete presentation and test setup is documented in
    Migration `0011_removable_availability.sql` lets a tutor remove an availability
    window once none of its appointments is still ahead (see `docs/CHANGES.md`).
    **Existing databases must apply it** (`npx supabase@latest db push --remote`).
+   Migration `0012_delete_subject.sql` adds the admin-only permanent subject
+   deletion RPC while preserving historical appointment rows. Existing databases
+   must apply it before the Delete permanently button can work.
 
 4. **Run the app:**
 

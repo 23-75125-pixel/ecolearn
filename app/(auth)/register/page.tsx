@@ -16,7 +16,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { cn } from "@/lib/utils/cn";
 import { ActionDialog } from "@/components/ui/action-dialog";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
-import { ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
+import { AUTH_CARD, ICON, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 
 const initialState: FormState = null;
 
@@ -29,7 +29,7 @@ export default function RegisterPage() {
 
   if (state?.message) {
     return (
-      <Card>
+      <Card className={AUTH_CARD}>
         <CardHeader>
           <CardTitle>Almost there</CardTitle>
         </CardHeader>
@@ -42,7 +42,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card>
+    <Card className={AUTH_CARD}>
       <CardHeader>
         <CardTitle>Create your account</CardTitle>
         <CardDescription>Join ECoLearn as a student or a tutor.</CardDescription>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Input } from "@/components/ui/input";
 import { FieldError, Label } from "@/components/ui/label";
 import { ICON } from "@/lib/ui/styles";

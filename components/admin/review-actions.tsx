@@ -8,7 +8,8 @@ import {
   requestRevision,
   type ReviewFormState,
 } from "@/app/admin/actions";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Textarea } from "@/components/ui/textarea";
 import { Label, FieldError } from "@/components/ui/label";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";

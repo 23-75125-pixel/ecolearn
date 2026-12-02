@@ -20,6 +20,13 @@ export const BORDER = `border ${BORDER_COLOR}`;
 export const SURFACE = "bg-brand-50/70 dark:bg-brand-500/10";
 export const DIVIDE = "divide-y divide-brand-600/15 dark:divide-brand-400/15";
 
+/* ---- Landing-page cards: equal height, balanced spacing, and a soft lift ---- */
+export const LANDING_CARD =
+  "group h-full rounded-xl p-6 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10 hover:border-2 hover:border-brand-600/50 dark:hover:border-brand-400/50";
+
+/** Slightly stronger outline for authentication panels and their related forms. */
+export const AUTH_CARD = "border-2 border-brand-600/30 dark:border-brand-400/30";
+
 /* ---- Typography ---- */
 export const TITLE = "text-3xl font-semibold tracking-tighter";
 export const SECTION = "text-xl font-medium";
@@ -39,7 +46,7 @@ const ACCENT_TEXT = "text-brand-600 dark:text-brand-400";
 export const ACTIVE = `bg-brand-50 dark:bg-brand-500/15 ${ACCENT_TEXT}`;
 
 /* ---- Form fields ---- */
-const FIELD_BASE = `w-full rounded-md border bg-white/70 hover:border-brand-500 dark:bg-zinc-950/40 dark:hover:border-brand-400 px-3 text-sm placeholder:text-zinc-500 dark:placeholder:text-zinc-400 ${TRANSITION} ${FOCUS} disabled:cursor-not-allowed disabled:opacity-50`;
+const FIELD_BASE = `w-full rounded-md border-2 bg-white/70 hover:border-brand-500 dark:bg-zinc-950/40 dark:hover:border-brand-400 px-3 text-sm placeholder:text-zinc-500 dark:placeholder:text-zinc-400 ${TRANSITION} ${FOCUS} disabled:cursor-not-allowed disabled:opacity-50`;
 const FIELD_INVALID = "border-red-600 dark:border-red-400";
 
 export function fieldClasses(invalid?: boolean) {

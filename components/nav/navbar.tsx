@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { BrandLogo } from "@/components/brand/brand-logo";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { ACTIVE, BORDER_COLOR, ICON, INTERACTIVE } from "@/lib/ui/styles";
 
 export interface NavLinkItem {

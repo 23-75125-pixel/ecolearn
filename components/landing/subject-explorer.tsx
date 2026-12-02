@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, BookOpen, Code2, FlaskConical, Sigma, type LucideIcon } from "lucide-react";
 import { SubjectArt } from "@/components/landing/subject-art";
-import { buttonClasses } from "@/components/ui/button";
-import { BORDER, BORDER_COLOR, ICON, INTERACTIVE, ITEM_TITLE, SECTION, SUBTEXT, SURFACE } from "@/lib/ui/styles";
+import { buttonClasses } from "@/lib/ui/button-classes";
+import { BORDER, BORDER_COLOR, ICON, INTERACTIVE, ITEM_TITLE, LANDING_CARD, SECTION, SUBTEXT, SURFACE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
 type Subject = {
@@ -102,12 +102,12 @@ export function SubjectExplorer({ subjects }: { subjects: { id: string; name: st
     <section id="subjects" aria-labelledby="subjects-heading" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-2xl text-center">
         <h2 id="subjects-heading" className={SECTION}>
-          Find help in the subject you need.
+          Choose the subject you need help with.
         </h2>
-        <p className={cn(SUBTEXT, "mt-3 leading-6")}>Choose a subject to see what our tutors can help you with.</p>
+        <p className={cn(SUBTEXT, "mt-3 leading-6")}>Start with a subject, then browse tutors who can help you make progress.</p>
       </div>
 
-      <div className={cn("mt-10 grid overflow-hidden rounded-md lg:grid-cols-[19rem_1fr]", BORDER)}>
+      <div className={cn("mt-10 grid overflow-hidden rounded-xl lg:grid-cols-[19rem_1fr]", BORDER)}>
         <div
           role="tablist"
           aria-label="Subjects"
@@ -158,7 +158,7 @@ export function SubjectExplorer({ subjects }: { subjects: { id: string; name: st
           role="tabpanel"
           id={`subject-panel-${active.id}`}
           aria-labelledby={`subject-tab-${active.id}`}
-          className="animate-fade-up grid items-center gap-8 p-6 sm:p-8 md:grid-cols-[1.05fr_1fr]"
+          className={cn("animate-fade-up grid items-center gap-8 sm:p-8 md:grid-cols-[1.05fr_1fr]", LANDING_CARD, "p-6")}
         >
           <div className={cn("aspect-[3/2] w-full overflow-hidden rounded-md", BORDER, SURFACE)}>
             <SubjectArt id={active.artId} />

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
+import { AUTH_CARD, SUBTEXT, TEXT_LINK } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -18,7 +18,7 @@ export default async function ResetPasswordPage() {
   if (!user) redirect("/login?notice=invalid_link");
 
   return (
-    <Card>
+    <Card className={AUTH_CARD}>
       <CardHeader>
         <CardTitle>Choose a new password</CardTitle>
         <CardDescription>Use at least 8 characters. You&apos;ll sign in again afterwards.</CardDescription>

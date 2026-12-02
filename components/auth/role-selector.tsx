@@ -21,7 +21,7 @@ export function RoleSelector({ value, onChange, error }: RoleSelectorProps) {
           <label
             key={option}
             className={cn(
-              "flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium capitalize",
+              "flex cursor-pointer items-center justify-center gap-2 rounded-md border-2 px-3 py-2 text-sm font-medium capitalize",
               INTERACTIVE,
               "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500/50",
               value === option

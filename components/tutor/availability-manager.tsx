@@ -9,7 +9,7 @@ import {
 } from "@/app/tutor/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog } from "@/components/ui/action-dialog";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { Input } from "@/components/ui/input";

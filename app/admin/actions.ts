@@ -52,6 +52,34 @@ export async function setSubjectActive(
   return { success: isActive ? "Subject activated." : "Subject hidden." };
 }
 
+/** Permanently removes a subject while preserving historical sessions. */
+export async function deleteSubject(
+  _previous: SubjectFormState,
+  formData: FormData,
+): Promise<SubjectFormState> {
+  const { supabase } = await requireRoleClient("admin");
+  const subjectId = parseUuid(formData, "subjectId");
+  if (!subjectId) return { error: "This subject could not be found." };
+
+  const { error } = await supabase.rpc("delete_subject", { p_subject_id: subjectId });
+  if (error) {
+    console.error("delete_subject RPC failed:", error);
+    if (error.code === "PGRST202" || error.message.toLowerCase().includes("delete_subject")) {
+      return { error: "Permanent deletion is not enabled in the database yet. Apply migration 0012_delete_subject.sql, then try again." };
+    }
+    if (error.code === "42501") {
+      return { error: "Only an administrator can permanently delete subjects." };
+    }
+    return { error: "Unable to permanently delete this subject. Please try again." };
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/");
+  revalidatePath("/tutors");
+  revalidatePath("/tutor/dashboard");
+  return { success: "Subject permanently deleted." };
+}
+
 /**
  * Every action here re-checks that the caller is an admin before touching
  * the database. The real enforcement is still the `tutor_applications` RLS

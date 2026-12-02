@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { ActionDialog } from "@/components/ui/action-dialog";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Save } from "lucide-react";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { ICON_INLINE } from "@/lib/ui/styles";

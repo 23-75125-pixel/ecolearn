@@ -6,7 +6,7 @@ import { SessionHistory } from "@/components/appointments/session-history";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog } from "@/components/ui/action-dialog";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
 import { STUDENT_TUTORS_PATH } from "@/lib/constants/roles";

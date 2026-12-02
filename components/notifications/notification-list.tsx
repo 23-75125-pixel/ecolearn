@@ -7,7 +7,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "@/lib/actions/notifications";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
 import { DIVIDE, ICON, SUBTEXT } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";

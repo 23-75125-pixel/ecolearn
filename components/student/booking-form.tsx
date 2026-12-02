@@ -6,7 +6,7 @@ import { bookSlot, type BookingState } from "@/app/student/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
 import { Button } from "@/components/ui/button";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";

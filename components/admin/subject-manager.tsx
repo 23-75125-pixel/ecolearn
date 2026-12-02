@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { createSubject, setSubjectActive, type SubjectFormState } from "@/app/admin/actions";
+import { createSubject, deleteSubject, setSubjectActive, type SubjectFormState } from "@/app/admin/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/lib/ui/button-classes";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -62,13 +62,14 @@ export function SubjectManager({ subjects }: { subjects: Subject[] }) {
 
 function SubjectRow({ subject }: { subject: Subject }) {
   const [state, action, pending] = useActionState(setSubjectActive, null as SubjectFormState);
+  const [deleteState, deleteAction, deleting] = useActionState(deleteSubject, null as SubjectFormState);
   return (
     <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0">
         <p className="break-words font-medium">{subject.name}</p>
         <p className={cn(SUBTEXT, "text-xs")}>{subject.slug}</p>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Badge tone={subject.is_active ? "success" : "neutral"}>{subject.is_active ? "Active" : "Hidden"}</Badge>
         <form action={action}>
           <input type="hidden" name="subjectId" value={subject.id} />
@@ -81,9 +82,21 @@ function SubjectRow({ subject }: { subject: Subject }) {
             {subject.is_active ? "Hide" : "Activate"}
           </ConfirmSubmit>
         </form>
+        <form action={deleteAction}>
+          <input type="hidden" name="subjectId" value={subject.id} />
+          <ConfirmSubmit
+            message={`Permanently delete ${subject.name}? Existing tutor assignments and historical session links will be removed, but session records will be preserved.`}
+            className={buttonClasses({ variant: "danger", size: "sm" })}
+            pending={deleting}
+          >
+            Delete permanently
+          </ConfirmSubmit>
+        </form>
       </div>
       {state?.error && <Alert className="sm:basis-full">{state.error}</Alert>}
+      {deleteState?.error && <Alert className="sm:basis-full">{deleteState.error}</Alert>}
       <ActionDialog error={state?.error} success={state?.success} />
+      <ActionDialog error={deleteState?.error} success={deleteState?.success} />
     </li>
   );
 }

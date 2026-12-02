@@ -475,6 +475,10 @@ export interface Database {
         Args: { p_role?: string | null };
         Returns: void;
       };
+      delete_subject: {
+        Args: { p_subject_id: string };
+        Returns: void;
+      };
       get_private_profile: {
         Args: { p_profile_id: string };
         Returns: { email: string; phone: string | null }[];
