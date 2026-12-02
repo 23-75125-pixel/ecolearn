@@ -68,12 +68,13 @@ fi
 
 echo "Building the application image..."
 docker build \
+  --network=host \
   --build-arg "NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_URL" \
   --build-arg "NEXT_PUBLIC_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
   --tag ecolearn-web:local \
   "$ROOT_DIR"
 
-"$TOOLS_DIR/k3d" image import ecolearn-web:local -c "$CLUSTER_NAME"
+"$TOOLS_DIR/k3d" image import ecolearn-web:local -c "$CLUSTER_NAME" --mode direct
 
 echo "Installing Metrics Server for HPA..."
 "$TOOLS_DIR/kubectl" apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml

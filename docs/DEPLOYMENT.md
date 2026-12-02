@@ -25,6 +25,11 @@ The image uses Node 22 Debian slim and explicitly installs optional native npm
 packages. This avoids Alpine/musl build failures such as a missing
 `lightningcss.linux-x64-musl.node` module.
 
+Compose builds the image only once (`app1`) and runs that same image as `app2`,
+so a local deployment does not perform two concurrent `npm ci` downloads. The
+Supabase values are injected at runtime from `.env.local`; build-time placeholder
+values are used only to satisfy the Next.js build environment check.
+
 ## Kubernetes deployment
 
 The manifests under `deploy/kubernetes/` provide three initial replicas, a
@@ -69,6 +74,10 @@ image, installs Metrics Server, creates the local secret from `.env.local`,
 and applies the local Kustomize overlay. It exposes the app at
 `http://ecolearn.localhost:8080` and uses k3d's bundled Traefik only for local
 routing; production continues to use the Nginx Ingress manifest above.
+
+The local script imports the image with k3d's direct mode so the image is
+available on every node. This is required when the local deployment uses
+`imagePullPolicy: Never`.
 
 ## Operational notes
 

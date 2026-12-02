@@ -6,6 +6,7 @@ node_modules
 !.env.example
 !.env.e2e.example
 .venv
+.tools
 __pycache__
 coverage
 supabase/.temp
