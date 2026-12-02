@@ -8,7 +8,7 @@ import { friendlyDatabaseMessage } from "@/lib/utils/db-errors";
 import { parseUuid } from "@/lib/validations/common";
 import { noteSchema } from "@/lib/validations/tutor";
 
-export type BookingState = { error?: string } | null;
+export type BookingState = { error?: string; success?: string } | null;
 
 /**
  * Books one open slot through the book_appointment_slot() SQL function, which
@@ -55,5 +55,5 @@ export async function cancelAppointment(
   if (error) return { error: friendlyDatabaseMessage(error, "We couldn't cancel this session. Please try again.") };
 
   revalidatePath("/student/dashboard");
-  return null;
+  return { success: "Your session was cancelled." };
 }

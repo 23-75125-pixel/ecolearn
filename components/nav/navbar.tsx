@@ -20,7 +20,7 @@ function navLinkClasses(active: boolean) {
     INTERACTIVE,
     active
       ? ACTIVE
-      : "text-zinc-500 hover:bg-zinc-100/50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900/50 dark:hover:text-zinc-50",
+      : "text-zinc-500 hover:bg-brand-50 hover:text-brand-700 dark:text-zinc-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-300",
   );
 }
 
@@ -37,7 +37,7 @@ export function Navbar({
   const pathname = usePathname();
 
   return (
-    <header className={cn("backdrop-blur-md bg-white/70 dark:bg-zinc-950/70 sticky top-0 z-50 border-b", BORDER_COLOR)}>
+    <header className={cn("sticky top-0 z-50 border-b bg-brand-50/85 backdrop-blur-md dark:bg-zinc-950/85", BORDER_COLOR)}>
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <BrandLogo href={brandHref} />

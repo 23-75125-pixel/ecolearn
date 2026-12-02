@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { createSubject, setSubjectActive, type SubjectFormState } from "@/app/admin/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
+import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -33,14 +34,19 @@ export function SubjectManager({ subjects }: { subjects: Subject[] }) {
         className={cn("flex flex-col gap-3 border-b pb-6 sm:flex-row", BORDER_COLOR)}
       >
         <Input name="name" required minLength={2} maxLength={80} placeholder="e.g. Filipino" aria-label="New subject name" className="min-w-0" />
-        <Button type="submit" isLoading={creating} className="sm:shrink-0">
+        <ConfirmSubmit
+          message="Add this subject to the catalog?"
+          className={buttonClasses({ className: "sm:shrink-0" })}
+          pending={creating}
+        >
           Add subject
-        </Button>
+        </ConfirmSubmit>
       </form>
       <div className="space-y-3 pt-4 empty:hidden">
         {createState?.error && <Alert>{createState.error}</Alert>}
         {createState?.success && <Alert role="status">{createState.success}</Alert>}
       </div>
+      <ActionDialog error={createState?.error} success={createState?.success} />
       {subjects.length === 0 ? (
         <p className={cn(EMPTY_STATE, "mt-4")}>No subjects yet. Add the first one above.</p>
       ) : (
@@ -67,12 +73,17 @@ function SubjectRow({ subject }: { subject: Subject }) {
         <form action={action}>
           <input type="hidden" name="subjectId" value={subject.id} />
           <input type="hidden" name="isActive" value={String(!subject.is_active)} />
-          <Button type="submit" variant="secondary" size="sm" isLoading={pending}>
+          <ConfirmSubmit
+            message={subject.is_active ? "Hide this subject from students and tutors?" : "Activate this subject in the catalog?"}
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
+            pending={pending}
+          >
             {subject.is_active ? "Hide" : "Activate"}
-          </Button>
+          </ConfirmSubmit>
         </form>
       </div>
       {state?.error && <Alert className="sm:basis-full">{state.error}</Alert>}
+      <ActionDialog error={state?.error} success={state?.success} />
     </li>
   );
 }

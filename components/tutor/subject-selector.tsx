@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { saveTutorSubjects, type TutorFormState } from "@/app/tutor/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
+import { buttonClasses } from "@/components/ui/button";
 import { CardDescription } from "@/components/ui/card";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, SURFACE } from "@/lib/ui/styles";
@@ -36,11 +37,18 @@ export function SubjectSelector({
               </label>
             ))}
           </div>
-          <Button type="submit" disabled={pending}>{pending ? "Saving..." : "Save subjects"}</Button>
+          <ConfirmSubmit
+            message="Save these subjects to your tutor profile?"
+            className={buttonClasses()}
+            pending={pending}
+          >
+            Save subjects
+          </ConfirmSubmit>
         </form>
       )}
       {state?.error && <Alert>{state.error}</Alert>}
       {state?.success && <Alert role="status">{state.success}</Alert>}
+      <ActionDialog error={state?.error} success={state?.success} />
     </div>
   );
 }

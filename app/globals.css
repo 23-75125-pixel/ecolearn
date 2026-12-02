@@ -8,9 +8,12 @@
 /* Single accent: the original EcoLearn green. Used for primary CTAs and active states only. */
 @theme {
   --color-brand-50: #edf8f5;
+  --color-brand-100: #d7eee8;
   --color-brand-400: #4cb3a3; /* lighter tint so green text stays readable on zinc-950 */
   --color-brand-500: #178477;
   --color-brand-600: #146d63;
+  --color-brand-700: #10584f;
+  --color-brand-950: #092d29;
 }
 
 @theme inline {

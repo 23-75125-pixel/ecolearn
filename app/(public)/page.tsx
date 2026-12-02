@@ -114,12 +114,12 @@ const STEPS = [
 export default async function HomePage() {
   const subjects = await getActiveSubjects(await createClient());
   return (
-    <div className="overflow-x-clip">
+    <div className="overflow-x-clip bg-white dark:bg-zinc-950">
       <HomeScrollReveal>
         <HeroScrollScene />
 
       {/* Session image marquee follows the hero exchange before subjects. */}
-      <div className="mt-14">
+      <div className="mt-14 rounded-2xl border border-brand-600/10 bg-brand-50/30 py-10 dark:border-brand-400/10 dark:bg-brand-500/5 sm:py-14">
         <SessionGallery />
       </div>
 
@@ -127,7 +127,7 @@ export default async function HomePage() {
       <SubjectExplorer subjects={subjects} />
 
       {/* Real-world message */}
-      <section id="real-world" className={cn("border-y", BORDER_COLOR)}>
+      <section id="real-world" className={cn("border-y bg-brand-50/20", BORDER_COLOR, "dark:bg-brand-500/5")}>
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <SectionHeading
             title="Learning that works in real life."
@@ -170,7 +170,7 @@ export default async function HomePage() {
       </section>
 
       {/* Personas — tabbed section */}
-      <section className="py-6 sm:py-10">
+      <section className="bg-brand-50/20 py-6 sm:py-10 dark:bg-brand-500/5">
         <SectionHeading title="One platform. Three very different days." />
         <div className="mt-10">
           <PersonaTabs />
@@ -178,7 +178,7 @@ export default async function HomePage() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className={cn("border-y", BORDER_COLOR)}>
+      <section id="how-it-works" className={cn("border-y bg-brand-50/20", BORDER_COLOR, "dark:bg-brand-500/5")}>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
           <SectionHeading title="Simple steps. Better support." />
           <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -204,7 +204,7 @@ export default async function HomePage() {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className={cn("rounded-md px-6 py-16 text-center sm:px-12", BORDER, SURFACE)}>
+        <div className={cn("rounded-2xl border-brand-600/15 bg-brand-50/50 px-6 py-16 text-center dark:border-brand-400/20 dark:bg-brand-500/10 sm:px-12", BORDER)}>
           <div className="mx-auto max-w-xl">
             <h2 className={cn(SECTION, "text-balance")}>Ready to learn with more confidence?</h2>
             <p className={cn(SUBTEXT, "mt-3 leading-6")}>Create a free account and book your first session in minutes.</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { CircleAlert, CircleCheck, LoaderCircle, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { BORDER, ICON, ICON_INLINE, SECTION, SUBTEXT } from "@/lib/ui/styles";
 const OVERLAY =
   "fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-zinc-950/40 p-4 backdrop-blur-sm";
 // Capped to the screen height so the buttons stay reachable on a small phone, in landscape or at high zoom.
-const PANEL = cn("max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-md bg-zinc-50 p-6 dark:bg-zinc-950", BORDER);
+const PANEL = cn("max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-xl bg-white p-6 shadow-2xl shadow-brand-900/15 dark:bg-zinc-950", BORDER);
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -70,6 +70,7 @@ function useDialogBehavior(open: boolean, onClose: () => void) {
 
 export function ActionDialog({ error, success, onClose }: { error?: string; success?: string; onClose?: () => void }) {
   const message = error ?? success;
+  const dialogId = useId();
   const [dismissedMessage, setDismissedMessage] = useState<string | null>(null);
   const open = Boolean(message && message !== dismissedMessage);
 
@@ -84,12 +85,12 @@ export function ActionDialog({ error, success, onClose }: { error?: string; succ
   const isError = Boolean(error);
   return (
     <div className={OVERLAY} role="presentation">
-      <div ref={panelRef} role="alertdialog" aria-modal="true" aria-labelledby="action-dialog-title" aria-describedby="action-dialog-message" className={PANEL}>
+      <div ref={panelRef} role="alertdialog" aria-modal="true" aria-labelledby={`${dialogId}-title`} aria-describedby={`${dialogId}-message`} className={PANEL}>
         <div className="flex items-start gap-3">
-          {isError ? <CircleAlert aria-hidden="true" className={cn(ICON, "mt-1.5")} /> : <CircleCheck aria-hidden="true" className={cn(ICON, "mt-1.5")} />}
+          {isError ? <CircleAlert aria-hidden="true" className={cn(ICON, "mt-1.5 text-red-600 dark:text-red-400")} /> : <CircleCheck aria-hidden="true" className={cn(ICON, "mt-1.5 text-brand-600 dark:text-brand-400")} />}
           <div className="min-w-0 flex-1">
-            <h2 id="action-dialog-title" className={SECTION}>{isError ? "Something went wrong" : "Success"}</h2>
-            <p id="action-dialog-message" className={cn(SUBTEXT, "mt-2 break-words leading-6")}>{message}</p>
+            <h2 id={`${dialogId}-title`} className={SECTION}>{isError ? "Something went wrong" : "Success"}</h2>
+            <p id={`${dialogId}-message`} className={cn(SUBTEXT, "mt-2 break-words leading-6")}>{message}</p>
           </div>
           <button
             type="button"
@@ -125,13 +126,16 @@ export function ConfirmSubmit({
   children,
   className = "",
   pending,
+  disabled,
 }: {
   message: string;
   children: ReactNode;
   className?: string;
   pending?: boolean;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const dialogId = useId();
   const formRef = useRef<HTMLFormElement | null>(null);
   const formStatus = useFormStatus();
   const isPending = pending ?? formStatus.pending;
@@ -141,7 +145,7 @@ export function ConfirmSubmit({
   return <>
     <button
       type="button"
-      disabled={isPending}
+      disabled={disabled || isPending}
       aria-busy={isPending || undefined}
       onClick={(event) => { formRef.current = event.currentTarget.closest("form"); setOpen(true); }}
       className={cn(className, "disabled:pointer-events-none disabled:opacity-50")}
@@ -151,9 +155,9 @@ export function ConfirmSubmit({
     </button>
     {open && (
       <div className={OVERLAY} role="presentation">
-        <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message" className={PANEL}>
-          <h2 id="confirm-dialog-title" className={SECTION}>Please confirm</h2>
-          <p id="confirm-dialog-message" className={cn(SUBTEXT, "mt-2 break-words leading-6")}>{message}</p>
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`} aria-describedby={`${dialogId}-message`} className={PANEL}>
+          <h2 id={`${dialogId}-title`} className={SECTION}>Please confirm</h2>
+          <p id={`${dialogId}-message`} className={cn(SUBTEXT, "mt-2 break-words leading-6")}>{message}</p>
           <div className="mt-6 flex gap-2">
             <button type="button" data-autofocus onClick={close} className={buttonClasses({ variant: "secondary", className: "flex-1" })}>Cancel</button>
             <button type="button" onClick={() => { formRef.current?.requestSubmit(); setOpen(false); }} className={buttonClasses({ className: "flex-1" })}>Continue</button>

@@ -12,6 +12,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label, FieldError } from "@/components/ui/label";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
+import { ActionDialog } from "@/components/ui/action-dialog";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, ICON, ICON_INLINE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
@@ -60,6 +61,7 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
             Cancel
           </Button>
         </div>
+        <ActionDialog error={rejectState?.error} success={rejectState?.success} />
       </form>
     );
   }
@@ -81,6 +83,7 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
             Cancel
           </Button>
         </div>
+        <ActionDialog error={revisionState?.error} success={revisionState?.success} />
       </form>
     );
   }
@@ -97,6 +100,7 @@ export function ReviewActions({ applicationId }: { applicationId: string }) {
           Approve
         </ConfirmSubmit>
         <FieldError>{approveState?.error}</FieldError>
+      <ActionDialog error={approveState?.error} success={approveState?.success} />
       </form>
       <Button variant="outline" onClick={() => setMode("revision")}>
         <Pencil className={ICON} />

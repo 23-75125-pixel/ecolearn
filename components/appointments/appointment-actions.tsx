@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
+import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { BORDER, ICON_INLINE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
@@ -29,11 +30,16 @@ export function StepButton({
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="appointmentId" value={appointmentId} />
-      <Button type="submit" size="sm" variant={icon === "confirm" ? "primary" : "secondary"} isLoading={pending}>
+      <ConfirmSubmit
+        message={icon === "confirm" ? "Confirm this tutoring session?" : icon === "complete" ? "Mark this session as completed?" : "Mark this session as a no-show?"}
+        className={buttonClasses({ size: "sm", variant: icon === "confirm" ? "primary" : "secondary" })}
+        pending={pending}
+      >
         {!pending && <Icon aria-hidden="true" className={ICON_INLINE} />}
         {children}
-      </Button>
+      </ConfirmSubmit>
       {state?.error && <Alert>{state.error}</Alert>}
+      <ActionDialog error={state?.error} success={state?.success} />
     </form>
   );
 }
@@ -74,13 +80,18 @@ export function CancelAppointmentForm({
       </div>
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" isLoading={pending}>
+        <ConfirmSubmit
+          message="Cancel this tutoring session? The time may become available to other students."
+          className={buttonClasses({ size: "sm" })}
+          pending={pending}
+        >
           Confirm cancellation
-        </Button>
+        </ConfirmSubmit>
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
           Keep session
         </Button>
       </div>
+      <ActionDialog error={state?.error} success={state?.success} />
     </form>
   );
 }

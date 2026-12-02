@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col bg-zinc-50 font-sans text-zinc-900 antialiased tracking-tight dark:bg-zinc-950 dark:text-zinc-50">
+      <body className="flex min-h-full flex-col bg-brand-50/30 font-sans text-zinc-900 antialiased tracking-tight dark:bg-zinc-950 dark:text-zinc-50">
         {children}
         <ConnectionStatus />
       </body>

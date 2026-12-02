@@ -11,17 +11,14 @@ export function BrandLogo({ href = "/" }: { href?: string }) {
       aria-label="Eco Learn home"
     >
       <Image
-        src="/icon.png"
-        alt=""
-        width={28}
-        height={28}
+        src="/ecolearn-logo.png"
+        alt="Eco Learn"
+        width={1536}
+        height={1024}
         quality={90}
-        className="h-7 w-7 rounded-md"
+        className="h-9 w-auto object-contain"
         priority
       />
-      <span className="text-sm font-semibold">
-        Eco <span className="font-medium text-zinc-500 dark:text-zinc-400">Learn</span>
-      </span>
     </Link>
   );
 }

@@ -12,7 +12,7 @@ const BASE = cn(
   INTERACTIVE,
 );
 
-const SECONDARY = `border ${BORDER_COLOR} bg-transparent hover:bg-zinc-100/50 dark:hover:bg-zinc-900/50`;
+const SECONDARY = `border ${BORDER_COLOR} bg-transparent hover:border-brand-500/40 hover:bg-brand-50 dark:hover:border-brand-400/40 dark:hover:bg-brand-500/10`;
 
 /**
  * The palette is strictly monochrome, so "danger" and "outline" resolve to the
@@ -22,7 +22,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   primary: "border border-brand-600 bg-brand-600 text-white dark:border-brand-500 dark:bg-brand-500",
   secondary: SECONDARY,
   outline: SECONDARY,
-  ghost: "border border-transparent bg-transparent hover:bg-zinc-100/50 dark:hover:bg-zinc-900/50",
+  ghost: "border border-transparent bg-transparent hover:bg-brand-50 dark:hover:bg-brand-500/10",
   danger: SECONDARY,
 };
 
