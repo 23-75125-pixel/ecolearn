@@ -21,6 +21,12 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
+    heading: "Accepting the Terms before using the platform",
+    paragraphs: [
+      "You must accept these Terms of Service and the Privacy Policy before you can use a student, tutor, or administrator dashboard or submit account actions. Email registration records acceptance during sign-up; Google sign-in asks you to complete this step before you continue. Accepting the Terms does not give you administrator privileges or allow you to change your role later.",
+    ],
+  },
+  {
     heading: "Students, tutors and administrators",
     bullets: [
       "Students can browse verified tutors, book open appointment slots, and cancel their own bookings.",
@@ -36,12 +42,28 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
+    heading: "How the learning workflow works",
+    bullets: [
+      "Students browse the public tutor directory and filter tutors by the subjects in the active catalog.",
+      "Approved tutors publish specific dates and time windows. The platform generates bookable appointment slots from those windows.",
+      "A student booking creates a session request. The tutor may confirm it, after which the student can see the applicable online or in-person joining details.",
+      "Tutors can mark a confirmed session completed or as a no-show after the applicable time. The platform records these status changes in the session history.",
+      "Notifications may be sent to the student or tutor when an application, booking, confirmation, cancellation, or other session status changes.",
+    ],
+  },
+  {
     heading: "Bookings and cancellations",
     bullets: [
       "A slot is booked as soon as the booking is confirmed on screen. Slot times are shown in Philippine Time.",
       "Students can cancel up to 2 hours before the start time. Later changes must be arranged directly with the tutor.",
       "Tutors and administrators may cancel an appointment when necessary. The other person is notified.",
       `${SITE_NAME} does not process payments. Any fee is agreed between the student and the tutor.`,
+    ],
+  },
+  {
+    heading: "Subjects and platform records",
+    paragraphs: [
+      "Administrators manage the subject catalog. A subject may be hidden from new selections or permanently removed. Removing a subject does not erase historical appointment records, but it can remove the subject label from current assignments and historical links. We may also preserve appointment, status, notification, and audit records when needed to operate the platform, resolve disputes, or meet legal obligations.",
     ],
   },
   {
