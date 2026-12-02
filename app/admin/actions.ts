@@ -73,7 +73,6 @@ export async function deleteSubject(
     return { error: "Unable to permanently delete this subject. Please try again." };
   }
 
-  revalidatePath("/admin/dashboard");
   revalidatePath("/");
   revalidatePath("/tutors");
   revalidatePath("/tutor/dashboard");

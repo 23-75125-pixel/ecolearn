@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { createSubject, deleteSubject, setSubjectActive, type SubjectFormState } from "@/app/admin/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
@@ -16,15 +16,18 @@ type Subject = { id: string; name: string; slug: string; is_active: boolean };
 
 export function SubjectManager({ subjects }: { subjects: Subject[] }) {
   const [createState, createAction, creating] = useActionState(createSubject, null as SubjectFormState);
+  const [deletedSubjectIds, setDeletedSubjectIds] = useState<Set<string>>(new Set());
+  const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
   const { formRef, onSubmit } = useKeepFormOnError(createAction, createState);
-  const activeCount = subjects.filter((subject) => subject.is_active).length;
+  const visibleSubjects = subjects.filter((subject) => !deletedSubjectIds.has(subject.id));
+  const activeCount = visibleSubjects.filter((subject) => subject.is_active).length;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Subject catalog</CardTitle>
         <CardDescription>
-          {activeCount} of {subjects.length} subjects are active. Active subjects appear on the homepage and in tutor dashboards.
+          {activeCount} of {visibleSubjects.length} subjects are active. Active subjects appear on the homepage and in tutor dashboards.
         </CardDescription>
       </CardHeader>
       <form
@@ -47,22 +50,35 @@ export function SubjectManager({ subjects }: { subjects: Subject[] }) {
         {createState?.success && <Alert role="status">{createState.success}</Alert>}
       </div>
       <ActionDialog error={createState?.error} success={createState?.success} />
-      {subjects.length === 0 ? (
+      {visibleSubjects.length === 0 ? (
         <p className={cn(EMPTY_STATE, "mt-4")}>No subjects yet. Add the first one above.</p>
       ) : (
         <ul className={cn("mt-2", DIVIDE)}>
-          {subjects.map((subject) => (
-            <SubjectRow key={subject.id} subject={subject} />
+          {visibleSubjects.map((subject) => (
+            <SubjectRow
+              key={subject.id}
+              subject={subject}
+              onDeleted={(message) => {
+                setDeletedSubjectIds((current) => new Set(current).add(subject.id));
+                setDeleteSuccess(message);
+              }}
+            />
           ))}
         </ul>
       )}
+      <ActionDialog success={deleteSuccess ?? undefined} onClose={() => setDeleteSuccess(null)} />
     </Card>
   );
 }
 
-function SubjectRow({ subject }: { subject: Subject }) {
+function SubjectRow({ subject, onDeleted }: { subject: Subject; onDeleted: (message: string) => void }) {
   const [state, action, pending] = useActionState(setSubjectActive, null as SubjectFormState);
   const [deleteState, deleteAction, deleting] = useActionState(deleteSubject, null as SubjectFormState);
+
+  useEffect(() => {
+    if (deleteState?.success) onDeleted(deleteState.success);
+  }, [deleteState?.success, onDeleted]);
+
   return (
     <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0">
@@ -96,7 +112,7 @@ function SubjectRow({ subject }: { subject: Subject }) {
       {state?.error && <Alert className="sm:basis-full">{state.error}</Alert>}
       {deleteState?.error && <Alert className="sm:basis-full">{deleteState.error}</Alert>}
       <ActionDialog error={state?.error} success={state?.success} />
-      <ActionDialog error={deleteState?.error} success={deleteState?.success} />
+      <ActionDialog error={deleteState?.error} />
     </li>
   );
 }
