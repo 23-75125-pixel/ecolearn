@@ -368,7 +368,7 @@ export async function deleteAvailability(
   revalidatePath("/tutor/dashboard");
   revalidatePath("/tutors", "layout");
   revalidatePath("/student/tutors", "layout");
-  return null;
+  return { success: "Availability removed." };
 }
 
 /* ---------------------------------------------------------------------------
@@ -379,10 +379,10 @@ export async function deleteAvailability(
 
 type RpcResult = { error: { code: string; message: string } | null };
 
-async function finishAppointmentAction(result: RpcResult, failure: string): Promise<AppointmentActionState> {
+async function finishAppointmentAction(result: RpcResult, failure: string, success: string): Promise<AppointmentActionState> {
   if (result.error) return { error: friendlyDatabaseMessage(result.error, failure) };
   revalidatePath("/tutor/dashboard");
-  return null;
+  return { success };
 }
 
 export async function confirmAppointment(_previous: AppointmentActionState, formData: FormData): Promise<AppointmentActionState> {
@@ -392,6 +392,7 @@ export async function confirmAppointment(_previous: AppointmentActionState, form
   return finishAppointmentAction(
     await supabase.rpc("confirm_appointment", { p_appointment_id: appointmentId }),
     "We couldn't confirm this session. Please try again.",
+    "The session is confirmed.",
   );
 }
 
@@ -402,6 +403,7 @@ export async function completeAppointment(_previous: AppointmentActionState, for
   return finishAppointmentAction(
     await supabase.rpc("complete_appointment", { p_appointment_id: appointmentId }),
     "We couldn't mark this session as completed. Please try again.",
+    "The session was marked as completed.",
   );
 }
 
@@ -412,6 +414,7 @@ export async function markNoShow(_previous: AppointmentActionState, formData: Fo
   return finishAppointmentAction(
     await supabase.rpc("mark_appointment_no_show", { p_appointment_id: appointmentId }),
     "We couldn't update this session. Please try again.",
+    "The session was marked as a no-show.",
   );
 }
 
@@ -429,6 +432,7 @@ export async function cancelAppointmentAsTutor(
   return finishAppointmentAction(
     await supabase.rpc("cancel_appointment", { p_appointment_id: appointmentId, p_reason: reason.data ?? null }),
     "We couldn't cancel this session. Please try again.",
+    "The session was cancelled.",
   );
 }
 

@@ -23,10 +23,10 @@ export function RoleSelector({ value, onChange, error }: RoleSelectorProps) {
             className={cn(
               "flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium capitalize",
               INTERACTIVE,
-              "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-400",
+              "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500/50",
               value === option
-                ? "border-brand-600 bg-zinc-100/50 text-brand-600 dark:border-brand-400 dark:bg-zinc-900/50 dark:text-brand-400"
-                : cn(BORDER_COLOR, "hover:bg-zinc-100/50 dark:hover:bg-zinc-900/50"),
+                ? "border-brand-600 bg-brand-50 text-brand-600 dark:border-brand-400 dark:bg-brand-500/10 dark:text-brand-400"
+                : cn(BORDER_COLOR, "hover:bg-brand-50 dark:hover:bg-brand-500/10"),
             )}
           >
             <input

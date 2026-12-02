@@ -1,13 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireRoleClient } from "@/lib/auth/session";
 import { parseUuid } from "@/lib/validations/common";
 import { reviewReasonSchema } from "@/lib/validations/tutor";
 import { z } from "zod";
 
-export type ReviewFormState = { error?: string } | null;
+export type ReviewFormState = { error?: string; success?: string } | null;
 export type SubjectFormState = { error?: string; success?: string } | null;
 
 const subjectNameSchema = z.string().trim().min(2, "Subject name must be at least 2 characters.").max(80, "Subject name must be at most 80 characters.");
@@ -92,7 +91,15 @@ async function reviewApplication(
   if (error) return { error: failureMessage };
 
   revalidatePath("/admin/dashboard");
-  redirect("/admin/dashboard");
+  revalidatePath(`/admin/applications/${applicationId}`);
+  return {
+    success:
+      status === "approved"
+        ? "Tutor application approved. The tutor is now visible in the directory."
+        : status === "rejected"
+          ? "Tutor application rejected."
+          : "Revision request sent to the tutor.",
+  };
 }
 
 export async function approveApplication(

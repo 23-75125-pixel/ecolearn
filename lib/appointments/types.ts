@@ -1,5 +1,5 @@
-/** What an appointment button's Server Action returns: an error to show, or nothing when it worked. */
-export type AppointmentActionState = { error?: string } | null;
+/** What an appointment button's Server Action returns: a centered feedback message after the operation. */
+export type AppointmentActionState = { error?: string; success?: string } | null;
 
 export type AppointmentAction = (
   previous: AppointmentActionState,

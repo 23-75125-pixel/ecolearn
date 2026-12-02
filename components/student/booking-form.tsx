@@ -4,7 +4,9 @@ import { useActionState, useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import { bookSlot, type BookingState } from "@/app/student/actions";
 import { Alert } from "@/components/ui/alert";
+import { ActionDialog, ConfirmSubmit } from "@/components/ui/action-dialog";
 import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
@@ -36,13 +38,18 @@ export function BookingForm({ slotId, timeLabel }: { slotId: string; timeLabel: 
       </div>
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" isLoading={pending}>
+        <ConfirmSubmit
+          message={`Book the tutoring session at ${timeLabel}?`}
+          className={buttonClasses({ size: "sm" })}
+          pending={pending}
+        >
           Confirm booking
-        </Button>
+        </ConfirmSubmit>
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
           Cancel
         </Button>
       </div>
+      <ActionDialog error={state?.error} success={state?.success} />
     </form>
   );
 }

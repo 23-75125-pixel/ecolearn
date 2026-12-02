@@ -2,13 +2,14 @@
 
 import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
 import { saveTutorApplication, type TutorFormState } from "@/app/tutor/actions";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Alert } from "@/components/ui/alert";
 import { Label, FieldError } from "@/components/ui/label";
 import { ActionDialog } from "@/components/ui/action-dialog";
+import { ConfirmSubmit } from "@/components/ui/action-dialog";
+import { buttonClasses } from "@/components/ui/button";
 import { parseApplicationForm, type ApplicationErrors } from "@/lib/validations/application";
 import { BORDER, BORDER_COLOR, ITEM_TITLE, SUBTEXT, SURFACE } from "@/lib/ui/styles";
 import { cn } from "@/lib/utils/cn";
@@ -231,9 +232,13 @@ export function ApplicationForm({ application, subjects }: { application?: Appli
           </p>
         </fieldset>
 
-        <Button type="submit" isLoading={pending}>
+        <ConfirmSubmit
+          message={application ? "Submit these updated details for admin review?" : "Submit your tutor application for admin review?"}
+          className={buttonClasses()}
+          pending={pending}
+        >
           {application ? "Submit updated application" : "Submit application"}
-        </Button>
+        </ConfirmSubmit>
         <ActionDialog error={state?.error} success={state?.success} />
       </form>
     </div>

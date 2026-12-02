@@ -4,6 +4,7 @@ import { cancelAppointment } from "@/app/student/actions";
 import { AppointmentList } from "@/components/appointments/appointment-list";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { Alert } from "@/components/ui/alert";
+import { ActionDialog } from "@/components/ui/action-dialog";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
@@ -43,11 +44,7 @@ export default async function StudentDashboardPage({
         </Link>
       </div>
 
-      {booked === "1" && (
-        <Alert role="status" className="mt-6">
-          Session requested. Your tutor will confirm it soon, and the meeting details will appear here.
-        </Alert>
-      )}
+      <ActionDialog success={booked === "1" ? "Session requested. Your tutor will confirm it soon, and the meeting details will appear here." : undefined} />
       {appointments === null && (
         <Alert className="mt-6">We couldn&apos;t load your sessions. Please refresh the page.</Alert>
       )}

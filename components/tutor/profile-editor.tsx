@@ -2,12 +2,13 @@
 
 import { useActionState } from "react";
 import { updateTutorProfile, type TutorFormState } from "@/app/tutor/actions";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { ActionDialog } from "@/components/ui/action-dialog";
+import { ConfirmSubmit } from "@/components/ui/action-dialog";
+import { buttonClasses } from "@/components/ui/button";
 import { Save } from "lucide-react";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { ICON_INLINE } from "@/lib/ui/styles";
@@ -26,10 +27,14 @@ export function ProfileEditor({ headline, bio }: { headline: string | null; bio:
         <Textarea id="bio" name="bio" rows={4} maxLength={2000} defaultValue={bio ?? ""} />
       </div>
       {state?.error && <Alert>{state.error}</Alert>}
-      <Button type="submit" size="sm" isLoading={pending}>
+      <ConfirmSubmit
+        message="Save your public tutor profile changes?"
+        className={buttonClasses({ size: "sm" })}
+        pending={pending}
+      >
         {!pending && <Save className={ICON_INLINE} />}
         Save profile
-      </Button>
+      </ConfirmSubmit>
       <ActionDialog error={state?.error} success={state?.success} />
     </form>
   );

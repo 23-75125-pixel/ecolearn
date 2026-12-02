@@ -9,7 +9,7 @@ import {
 } from "@/app/tutor/actions";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog } from "@/components/ui/action-dialog";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { ConfirmSubmit } from "@/components/ui/action-dialog";
 import { useKeepFormOnError } from "@/components/ui/use-keep-form";
 import { Input } from "@/components/ui/input";
@@ -144,10 +144,14 @@ export function AvailabilityManager({ availability, subjects }: { availability: 
           </Select>
         </div>
         <div className="space-y-3 sm:col-span-2">
-          <Button type="submit" isLoading={pending} className="w-full sm:w-auto">
+          <ConfirmSubmit
+            message="Add this availability window and generate its appointment slots?"
+            className={buttonClasses({ className: "w-full sm:w-auto" })}
+            pending={pending}
+          >
             {!pending && <Plus className={ICON_INLINE} />}
             Add availability
-          </Button>
+          </ConfirmSubmit>
           {state?.error && <Alert role="alert">{state.error}</Alert>}
         </div>
       </form>
@@ -193,6 +197,7 @@ function AvailabilityItem({ item }: { item: Availability }) {
           Remove
         </ConfirmSubmit>
       </form>
+      <ActionDialog error={state?.error} success={state?.success} />
     </li>
   );
 }
