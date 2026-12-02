@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cancelAppointment } from "@/app/student/actions";
 import { AppointmentList } from "@/components/appointments/appointment-list";
+import { SessionHistory } from "@/components/appointments/session-history";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { Alert } from "@/components/ui/alert";
 import { ActionDialog } from "@/components/ui/action-dialog";
@@ -62,13 +63,9 @@ export default async function StudentDashboardPage({
       </Card>
 
       {history.length > 0 && (
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Session history</CardTitle>
-            <CardDescription>Completed, cancelled and missed sessions.</CardDescription>
-          </CardHeader>
-          <AppointmentList appointments={history} actor="student" handlers={{ cancel: cancelAppointment }} />
-        </Card>
+        <div className="mt-6">
+          <SessionHistory appointments={history} actor="student" handlers={{ cancel: cancelAppointment }} />
+        </div>
       )}
 
       <Card className="mt-6">

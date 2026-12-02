@@ -37,7 +37,20 @@ type Availability = {
 export function AvailabilityManager({ availability, subjects }: { availability: Availability[]; subjects: Subject[] }) {
   const [state, action, pending] = useActionState(createAvailability, null as TutorFormState);
   const [mode, setMode] = useState<SessionMode>("online");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [duration, setDuration] = useState("0");
   const { formRef, onSubmit } = useKeepFormOnError(action, state);
+
+  function updateStartTime(value: string) {
+    setStartTime(value);
+    setDuration(calculateDuration(value, endTime));
+  }
+
+  function updateEndTime(value: string) {
+    setEndTime(value);
+    setDuration(calculateDuration(startTime, value));
+  }
 
   return (
     <div className="space-y-6">
@@ -45,7 +58,12 @@ export function AvailabilityManager({ availability, subjects }: { availability: 
         ref={formRef}
         onSubmit={onSubmit}
         // Clearing the form after a save also puts the teaching type back to "Online".
-        onReset={() => setMode("online")}
+        onReset={() => {
+          setMode("online");
+          setStartTime("");
+          setEndTime("");
+          setDuration("0");
+        }}
         aria-label="Add availability"
         className={cn("grid min-w-0 grid-cols-1 gap-4 rounded-md p-4 sm:grid-cols-2", BORDER, SURFACE)}
       >
@@ -55,21 +73,26 @@ export function AvailabilityManager({ availability, subjects }: { availability: 
         </div>
         <div className="min-w-0">
           <Label htmlFor="duration">Session length</Label>
-          <Select id="duration" name="duration" defaultValue="60">
+          <Select id="duration" name="duration" value={duration} onChange={(event) => setDuration(event.target.value)}>
+            <option value="0">Set start and end time</option>
             {SLOT_LENGTH_OPTIONS.map((minutes) => (
               <option key={minutes} value={minutes}>
                 {minutes} minutes
               </option>
             ))}
+            {duration !== "0" && !SLOT_LENGTH_OPTIONS.includes(Number(duration) as (typeof SLOT_LENGTH_OPTIONS)[number]) && (
+              <option value={duration}>{duration} minutes (calculated)</option>
+            )}
           </Select>
+          <p className={cn(SUBTEXT, "mt-1")}>Automatically calculated from the start and end time. You can adjust it if needed.</p>
         </div>
         <div className="min-w-0">
           <Label htmlFor="startTime">Starts</Label>
-          <Input id="startTime" name="startTime" type="time" step={900} required />
+          <Input id="startTime" name="startTime" type="time" step={900} required value={startTime} onChange={(event) => updateStartTime(event.target.value)} />
         </div>
         <div className="min-w-0">
           <Label htmlFor="endTime">Ends</Label>
-          <Input id="endTime" name="endTime" type="time" step={900} required />
+          <Input id="endTime" name="endTime" type="time" step={900} required value={endTime} onChange={(event) => updateEndTime(event.target.value)} />
         </div>
 
         <fieldset className="min-w-0 sm:col-span-2">
@@ -168,6 +191,14 @@ export function AvailabilityManager({ availability, subjects }: { availability: 
       <ActionDialog success={state?.success} />
     </div>
   );
+}
+
+function calculateDuration(startTime: string, endTime: string) {
+  if (!startTime || !endTime) return "0";
+  const [startHours, startMinutes] = startTime.split(":").map(Number);
+  const [endHours, endMinutes] = endTime.split(":").map(Number);
+  const minutes = endHours * 60 + endMinutes - (startHours * 60 + startMinutes);
+  return minutes > 0 ? String(minutes) : "0";
 }
 
 function AvailabilityItem({ item }: { item: Availability }) {
